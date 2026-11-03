@@ -58,3 +58,12 @@ def map_axes(ax):
     ax.set_aspect(1 / np.cos(np.radians(41)))
     ax.set_xlabel("longitude (°E)")
     ax.set_ylabel("latitude (°N)")
+
+# Files of the run inputs (data briefing page, fig_data_*.py)
+DATA = "/projects/f_omg_1/moa/moana/"
+NUDGE = DATA + "nudging_file/nz5km_nudgcoef_200km_1day.nc"
+FRC = DATA + "oceanum_input/atm_forcing/moana_frc_ifs_2026-01-01_90D.nc"
+BRY = DATA + "oceanum_input/boundary_cond/roms-ready/nz5km_N50_bry.nc"
+RAW_BRY = DATA + "oceanum_input/boundary_cond/raw/"            # uo, vo strips, 3 months
+RAW_JAN = DATA + "oceanum_input/boundary_cond/raw_jan2026/"    # thetao, so, zos strips, January
+IC_DIR = DATA + "oceanum_input/initial_cond/"

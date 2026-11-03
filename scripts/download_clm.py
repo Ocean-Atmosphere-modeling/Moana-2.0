@@ -40,12 +40,19 @@ def main():
     dm = Connector()  # token from DATAMESH_TOKEN
     print("Connected to Oceanum Datamesh successfully :)")
 
+    # creating a bounding box based on the roms grid with 0.5 degree padding
     bbox = bbox_from_grid(cfg['GRID'], convention=cfg['LON_CONVENTION'])
-    t0 = pd.Timestamp(cfg['START']) - pd.Timedelta("1D")
-    t1 = pd.Timestamp(cfg['END']) + pd.Timedelta("2D")      # the run ends at midnight after END
+    
+
+    t0 = pd.Timestamp(cfg['START']) - pd.Timedelta("1D")  # the data would download the data starting a day before the model START day
+    t1 = pd.Timestamp(cfg['END']) + pd.Timedelta("2D")      # the run ends at midnight after model END day
+    
+    # listing all the dates required for downloading
     edges = list(pd.date_range(t0, t1, freq=cfg['CHUNK']))
+
     if edges[-1] < t1:
         edges.append(t1)
+  
     out_dir = Path(cfg['OUTPUT_DIR'])
     out_dir.mkdir(parents=True, exist_ok=True)
 

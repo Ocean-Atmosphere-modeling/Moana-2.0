@@ -4,9 +4,9 @@ LON_CONVENTION: "-180_180"        # the DATASOURCE's convention, not the grid's
 VARIABLES: [uo, vo]
 
 # --- ROMS grid: the four bboxes are computed from it ---
-GRID: /projects/f_omg_1/moa/moana/moana_grid_N50.nc
+GRID: /projects/f_omg_1/moa/moana/grid/moana_grid_N50.nc
 PAD: 1.0                          # degrees around each boundary line
-SIDES: [west, east]               # drop any closed boundary; south and north done 2026-10-22
+SIDES: [east]                     # drop any closed boundary; south and north done 2026-10-22, west 2026-10-23
 
 # --- time: first and last day of the run; the script adds the margin ---
 START: "2026-01-01"

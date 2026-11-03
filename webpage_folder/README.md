@@ -1,10 +1,11 @@
 # webpage_folder
 
-Webpage that explains `scripts/make_tides.py`, and the scripts that make its figures.
+Webpages of the project, and the scripts that make their figures.
 
-- `tide_page.html`: the page. It loads the PNGs from `figures/`.
-- `common.py`: paths, colours and small helpers for the figure scripts.
-- `fig_*.py`: one script per figure. Each writes one PNG to `figures/`.
+- `tide_page.html`: how `scripts/make_tides.py` works. Figures: `fig_*.py` (tide file, TPXO).
+- `data_briefing.html`: are the input files ready for a one-month run from 2026-01-01? Figures: `fig_data_*.py`.
+- `common.py`: paths, colours and small helpers for all figure scripts.
+- Each `fig_*.py` writes one PNG to `figures/`, which the pages load.
 
 Make all figures (in the `moana_python` environment):
 

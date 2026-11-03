@@ -1,9 +1,16 @@
 """
-Build a ROMS boundary file from CMEMS (DataMesh) strips, one strip per open boundary.
+Build one ROMS boundary file for one variable from CMEMS (DataMesh) strips, one strip per open boundary.
 
-Input:  RAW/<side>/*.nc for each side in SIDES: CMEMS fields on a bbox strip around that ROMS boundary line
-Output: one boundary file with temp/salt/u/v/ubar/vbar/zeta _<side>, on a shared bry_time
-        bry_zlevels_<CHECK_TIME>.nc next to it: the 3-D fields at one record after step c only
+    python scripts/make_bry.py zeta      # zos    -> zeta_<side>,          zeta_time, bry_zeta.nc
+    python scripts/make_bry.py temp      # thetao -> temp_<side>,          temp_time, bry_temp.nc
+    python scripts/make_bry.py salt      # so     -> salt_<side>,          salt_time, bry_salt.nc
+    python scripts/make_bry.py uv        # uo_vo  -> u/v/ubar/vbar_<side>, uv_time,   bry_uv.nc
+
+Input:  RAW/<side>/<raw name>_<side>_raw_*.nc for each side in SIDES: that CMEMS field on a bbox strip
+        around the ROMS boundary line. A side without a file is skipped with a message.
+Output: OUT_DIR/bry_<abbr>.nc: the variable on every side, on its own <abbr>_time. ROMS reads the time
+        coordinate from each variable's "time" attribute; list the files in ocean.in as BRYNAME == f1 | f2 | ...
+        OUT_DIR/bry_zlevels_<abbr>_<CHECK_TIME>.nc: the 3-D field at one record after step c only
         (still on the CMEMS levels), for scripts/plot_bry_vertical_check.py
 
 Same method as interp_u_ic.py, applied to a 1-D line of points per side and looped over time:
@@ -20,8 +27,11 @@ Assumptions (checked where possible)
 - Grid is rectangular in lon/lat: CMEMS uo/vo are ROMS u/v with no rotation.
 - CMEMS depth axis is elevation: negative-up, ordered deep -> surface (DataMesh convention).
 - Depths and layer thicknesses use zeta = 0.
-- Raw files for one side can be opened together with open_mfdataset (same coords, split by time or variable).
+- Raw files for one side and one variable can be opened together with open_mfdataset (same coords,
+  split by month; overlapping records are dropped).
+- zos has a length-1 elevation axis (the surface); it is squeezed off so zeta is 2-D.
 """
+import sys
 import glob
 import time
 import numpy as np
@@ -30,26 +40,30 @@ import xroms
 from scipy.ndimage import convolve
 
 # %% 0. Settings
-GRID = "/projects/f_omg_1/moa/moana/moana_grid_N50.nc"
-RAW = "/projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/raw"
-OUT = "/projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready/nz5km_N50_bry.nc"
-SIDES = ["south", "north"]                         # drop any closed boundary; west/east not downloaded yet
+GRID = "/projects/f_omg_1/moa/moana/grid/moana_grid_N50.nc"
+RAW = "/projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/raw_jan2026"
+OUT_DIR = "/projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_jan26"
+SIDES = ["south", "north", "west", "east"]         # drop any closed boundary
 VTRANSFORM = 2
 REF_TIME = "2026-01-01"                            # TIME_REF in ocean.in
 START = "2026-01-01"                               # first day of the run
 CHECK_TIME = None                                  # record written to bry_zlevels_*.nc; None: first record at or after START
 LON, LAT, DEPTH, TIME = "longitude", "latitude", "elevation", "time"
-VARS = {                                           # CMEMS name: (ROMS name, point type)
-    "thetao": ("temp", "rho"),
-    "so": ("salt", "rho"),
-    "uo": ("u", "u"),
-    "vo": ("v", "v"),
-    "zos": ("zeta", "rho"),
+RUNS = {                                           # abbreviation: (raw file name, {CMEMS name: (ROMS name, point type)})
+    "zeta": ("zos", {"zos": ("zeta", "rho")}),
+    "temp": ("thetao", {"thetao": ("temp", "rho")}),
+    "salt": ("so", {"so": ("salt", "rho")}),
+    "uv": ("uo_vo", {"uo": ("u", "u"), "vo": ("v", "v")}),
 }
+ABBR = sys.argv[1]                                 # which run, e.g. python scripts/make_bry.py temp
+NAME, VARS = RUNS[ABBR]
+TNAME = f"{ABBR}_time"                             # time coordinate in the output file
+OUT = f"{OUT_DIR}/bry_{ABBR}.nc"
 PAD = 1.0                                          # deg of strip kept either side of the boundary line
 N_LATERAL = 10                                     # same-depth fill reach, in CMEMS cells
 TBLOCK = 30                                        # time steps processed at once
-TIMES = slice(None)                                # all times; e.g. slice("2026-01-01", "2026-01-03T00") for a 2-day test
+TIMES = slice("2025-12-31", "2026-02-01")          # records kept: the day before the run to the day after it
+print(f"make_bry.py {ABBR}: {NAME} -> {OUT}")
 
 # %% 1. ROMS grid: boundary lines and their depths (xroms)
 grid = xr.open_dataset(GRID)
@@ -139,14 +153,19 @@ def to_line(cm, ln):
 
 
 def open_side(side):
-    files = sorted(glob.glob(f"{RAW}/{side}/*.nc"))
-    assert files, f"no files in {RAW}/{side}"
-    ds = xr.open_mfdataset(files, combine="by_coords")
+    files = sorted(glob.glob(f"{RAW}/{side}/{NAME}_{side}_raw_*.nc"))
+    if not files:
+        return None
+    ds = xr.open_mfdataset(files, combine="nested", concat_dim=TIME)    # monthly files may overlap
     ds = ds.assign_coords({LON: ds[LON] % 360}).sortby(LON).sortby(TIME)
     ds = ds.drop_duplicates(TIME)                                        # overlapping downloads
     ds = ds.sel({TIME: TIMES})
-    assert ds[DEPTH].attrs.get("positive") == "up" and bool((ds[DEPTH].diff(DEPTH) > 0).all()), \
-        "expected elevation: negative-up, ordered deep -> surface"
+    if ds.sizes.get(DEPTH) == 1:                                         # zos: surface only -> 2-D field
+        ds = ds.squeeze(DEPTH, drop=True)
+    if DEPTH in ds.dims:
+        assert ds[DEPTH].attrs.get("positive") == "up" and bool((ds[DEPTH].diff(DEPTH) > 0).all()), \
+            "expected elevation: negative-up, ordered deep -> surface"
+    assert set(VARS) <= set(ds.data_vars), f"{files} lack {sorted(set(VARS) - set(ds.data_vars))}"
     return ds
 
 
@@ -155,16 +174,19 @@ check = {}                                                              # step c
 t_checks = set()
 for side in SIDES:
     ds = open_side(side)
+    if ds is None:
+        print(f"{side}: no {NAME} file in {RAW}/{side}, skipped")
+        continue
     t_check = ds[TIME].sel({TIME: np.datetime64(CHECK_TIME or START)}, method="bfill").values
     t_checks.add(t_check)
     ln = {pt: lines(side, pt) for pt in POINTS}
     lon0, lon1 = min(l["lon"].min() for l in ln.values()), max(l["lon"].max() for l in ln.values())
     lat0, lat1 = min(l["lat"].min() for l in ln.values()), max(l["lat"].max() for l in ln.values())
     ds = ds.sel({LON: slice(lon0 - PAD, lon1 + PAD), LAT: slice(lat0 - PAD, lat1 + PAD)})
-    print(f"{side}: {ds.sizes[TIME]} times, strip {dict(ds.sizes)}")
+    t0_, t1_ = (str(ds[TIME].values[i])[:13] for i in (0, -1))
+    print(f"{side}: {ds.sizes[TIME]} times, {t0_} to {t1_}, strip {dict(ds.sizes)}")
 
-    here = {cv: VARS[cv] for cv in VARS if cv in ds}                  # skip variables not downloaded yet
-    print(f"  missing in {RAW}/{side}: {sorted(set(VARS) - set(here))}")
+    here = VARS
     blocks = {v: [] for v in here}
     t_read = t_interp = 0.0                                             # seconds: read from disk, fill + interpolate
     for t0 in range(0, ds.sizes[TIME], TBLOCK):
@@ -197,23 +219,25 @@ for side in SIDES:
         bry[f"{rv}bar_{side}"] = bar.where(mask == 1, 0.0).reset_coords(drop=True)
 
 # %% 3. Write
-out = xr.Dataset(bry).rename({TIME: "bry_time"})
-out = out.drop_vars([c for c in out.coords if c != "bry_time"])          # no index coords on xi/eta/s_rho
+assert bry, f"no {NAME} file on any side in {RAW}"
+out = xr.Dataset(bry).rename({TIME: TNAME})
+out = out.drop_vars([c for c in out.coords if c != TNAME])              # no index coords on xi/eta/s_rho
 for v in out.data_vars:
     assert not out[v].isnull().any(), f"NaNs in {v}"
-    out[v].attrs = {"long_name": f"{v.split('_')[0]} {v.split('_')[1]}ern boundary condition", "time": "bry_time"}
-out["bry_time"].encoding = {"units": f"days since {REF_TIME}", "calendar": "proleptic_gregorian", "dtype": "float64"}
+    out[v].attrs = {"long_name": f"{v.split('_')[0]} {v.split('_')[1]}ern boundary condition", "time": TNAME}
+out[TNAME].encoding = {"units": f"days since {REF_TIME}", "calendar": "proleptic_gregorian", "dtype": "float64"}
 out.attrs = {"title": "ROMS boundary conditions from CMEMS via DataMesh", "grid": GRID,
              "Vtransform": VTRANSFORM, "N": grid.sizes["s_rho"]}
 out.to_netcdf(OUT)
 print(f"Wrote {OUT}: {dict(out.sizes)}")
-# %% 4. Write the check file: 3-D fields after the horizontal step only, at one record
-assert len(t_checks) == 1, f"CHECK_TIME record differs between sides: {t_checks}"
-stamp = np.datetime_as_string(t_checks.pop(), unit="h")
-zl = xr.Dataset(check)
-zl.attrs = {"title": "Boundary lines after the horizontal interpolation only, on the CMEMS levels",
-            "time": stamp, "bry_file": OUT,
-            "note": "elevation is negative-up; h = depth of the line at that point type; mask 1 = ocean"}
-zl_out = OUT.rsplit("/", 1)[0] + f"/bry_zlevels_{stamp}.nc"
-zl.to_netcdf(zl_out)
-print(f"Wrote {zl_out}: {dict(zl.sizes)}")
+# %% 4. Write the check file: 3-D fields after the horizontal step only, at one record (not for zeta)
+if check:
+    assert len(t_checks) == 1, f"CHECK_TIME record differs between sides: {t_checks}"
+    stamp = np.datetime_as_string(t_checks.pop(), unit="h")
+    zl = xr.Dataset(check)
+    zl.attrs = {"title": "Boundary lines after the horizontal interpolation only, on the CMEMS levels",
+                "time": stamp, "bry_file": OUT,
+                "note": "elevation is negative-up; h = depth of the line at that point type; mask 1 = ocean"}
+    zl_out = f"{OUT_DIR}/bry_zlevels_{ABBR}_{stamp}.nc"
+    zl.to_netcdf(zl_out)
+    print(f"Wrote {zl_out}: {dict(zl.sizes)}")

@@ -1,0 +1,492 @@
+<title>Moana January 2026 Input Briefing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Field manual: one bright page, black ink, numbered paragraphs (2-4.), numbered figures and tables,
+   boxed NOTE / CAUTION / WARNING callouts, square corners, thick rules. Single light theme by choice. */
+:root {
+  color-scheme: light;
+  --paper: #fdfdfa;        /* bright manual paper */
+  --panel: #f3f2ec;        /* code and procedure panels */
+  --ink: #141414;
+  --muted: #555b5e;
+  --rule: #141414;         /* heavy rules */
+  --hair: #cfcdc4;         /* light rules */
+  --accent: #b4461c;       /* burnt orange: numbers, cautions */
+  --warn: #a81e1e;         /* warning red */
+  --link: #1f4f7a;
+  --mat: #ffffff;
+  --head: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--body); font-size: 16.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 72px;
+}
+.wrap { max-width: 840px; margin: 0 auto; counter-reset: ch; }
+p { margin: 0; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: 0.85em; background: var(--panel); padding: 0.05em 0.3em; }
+.muted { color: var(--muted); }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+ul.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+
+/* headings */
+h1, h2, h3, h4 { font-family: var(--head); font-weight: 700; line-height: 1.1; margin: 0; text-transform: uppercase; letter-spacing: 0.02em; }
+h1 { font-size: clamp(2.3rem, 6vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+h3 { font-size: 1.3rem; letter-spacing: 0.03em; }
+h4 { font-size: 1.05rem; color: var(--muted); letter-spacing: 0.06em; }
+.chapter-label { font-family: var(--head); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+
+/* cover block */
+.cover { margin-top: 36px; border-top: 4px solid var(--rule); border-bottom: 4px solid var(--rule); padding: 26px 0 22px; display: flex; flex-direction: column; gap: 14px; }
+.cover .line { font-family: var(--head); font-weight: 600; font-size: 1rem; letter-spacing: 0.2em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lede { font-size: 1.1rem; max-width: 70ch; }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); border: 1.5px solid var(--rule); }
+.meta > div { padding: 8px 12px; border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); min-width: 0; }
+.meta .k { font-family: var(--head); font-weight: 600; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.meta .v { font-family: var(--mono); font-size: 0.8rem; word-break: break-all; }
+
+/* contents */
+.contents { border-bottom: 1.5px solid var(--rule); padding: 18px 0 20px; }
+.contents h4 { margin-bottom: 8px; }
+.contents ol { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 32px; font-size: 0.95rem; }
+.contents li { break-inside: avoid; display: flex; gap: 10px; padding: 3px 0; border-bottom: 1px dotted var(--hair); }
+.contents li span:first-child { font-family: var(--mono); font-size: 0.8rem; color: var(--accent); min-width: 2.6em; }
+.contents a { color: var(--ink); text-decoration: none; }
+.contents a:hover { text-decoration: underline; }
+@media (max-width: 600px) { .contents ol { columns: 1; } }
+
+/* chapters: each section is a chapter with its own paragraph, figure and table counters */
+section.chapter { padding-block: 44px 0; counter-increment: ch; counter-reset: para fig tbl; }
+section.chapter > .stack { gap: 1.2rem; }
+.chapter-head { border-bottom: 1.5px solid var(--rule); padding-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+h3.para::before { counter-increment: para; content: var(--chn) "-" counter(para) ". "; color: var(--accent); }
+h3.para { margin-top: 10px; }
+
+/* step banner inside chapter 2 */
+.step-banner { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; margin-top: 30px; border-top: 1.5px solid var(--rule); padding-top: 16px; }
+.step-banner .n { font-family: var(--head); font-weight: 700; font-size: 3rem; line-height: 1; color: var(--accent); padding: 0 8px; border: 2px solid var(--accent); }
+.step-banner h2 { font-size: 1.7rem; }
+.step-banner .lines { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); display: block; text-transform: none; letter-spacing: 0; }
+
+/* code */
+pre { margin: 0; background: var(--panel); border-left: 3px solid var(--rule); padding: 12px 14px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; overflow-x: auto; color: var(--ink); }
+pre .c { color: var(--muted); }
+
+/* procedure blocks: WHAT (full width) then WHY (full width). No side-by-side. */
+.proc { display: flex; flex-direction: column; gap: 10px; }
+.proc .blk { border-left: 3px solid var(--hair); padding: 2px 0 2px 16px; display: flex; flex-direction: column; gap: 8px; }
+.proc .blk.why { border-left-color: var(--accent); }
+.proc .lbl { font-family: var(--head); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.proc .blk.why .lbl { color: var(--accent); }
+.proc p, .proc li { font-size: 0.97rem; }
+
+/* equations: full width, centred, no box */
+.eq { padding: 6px 0; overflow-x: auto; text-align: center; }
+.eq small { display: block; text-align: left; font-size: 0.86rem; color: var(--muted); margin-top: 2px; max-width: 72ch; }
+mjx-container[display="true"] { margin: 0.45em 0 !important; }
+
+/* callouts */
+.callout { border: 2px solid var(--rule); padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 0.95rem; }
+.callout .lbl { font-family: var(--head); font-weight: 700; font-size: 0.9rem; letter-spacing: 0.18em; text-transform: uppercase; }
+.callout.caution { border-color: var(--accent); }
+.callout.caution .lbl { color: var(--accent); }
+.callout.warning { border-color: var(--warn); border-width: 3px; }
+.callout.warning .lbl { color: var(--warn); }
+
+/* figures and tables */
+figure { margin: 0; counter-increment: fig; }
+figure .canvas { background: var(--mat); border: 1px solid var(--hair); padding: 14px; overflow-x: auto; }
+.plot { background: var(--mat); border: 1px solid var(--hair); padding: 8px; overflow-x: auto; }
+.plot img { display: block; width: 100%; height: auto; min-width: 560px; }
+.plot.wide img { min-width: 720px; }
+.plot.tall img { min-width: 0; max-width: 760px; margin: 0 auto; }
+figcaption { font-size: 0.88rem; color: var(--ink); margin-top: 8px; }
+figcaption::before { content: "Figure " var(--chn) "-" counter(fig) ". "; font-family: var(--head); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.06em; text-transform: uppercase; }
+svg text { font-family: var(--body); }
+
+.tbl { overflow-x: auto; border-top: 2px solid var(--rule); border-bottom: 2px solid var(--rule); background: var(--mat); counter-increment: tbl; }
+.tcap { font-family: var(--head); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 0 6px; }
+.tcap::before { content: "Table " var(--chn) "-" counter(tbl) ". "; color: var(--accent); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 11px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--head); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1.5px solid var(--rule); }
+td.n { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+th.n { text-align: right; }
+td code { white-space: nowrap; }
+.group td { background: var(--panel); font-family: var(--head); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; padding-block: 4px; }
+
+/* in / out panel */
+.io { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; }
+.io > div { min-width: 0; }
+.io .box { border: 1.5px solid var(--rule); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; background: var(--mat); }
+.io .arrow { align-self: center; font-family: var(--mono); color: var(--accent); font-size: 1.6rem; }
+.io ul { margin: 0; padding-left: 1.1em; font-size: 0.92rem; }
+.io .path { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); word-break: break-all; }
+@media (max-width: 700px) { .io { grid-template-columns: 1fr; } .io .arrow { justify-self: center; transform: rotate(90deg); } }
+
+/* checks */
+.checks { display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.checks li { border: 1px solid var(--hair); background: var(--mat); padding: 10px 14px; display: grid; grid-template-columns: 170px 1fr; gap: 12px; font-size: 0.93rem; }
+.checks .k { font-family: var(--head); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--link); }
+@media (max-width: 600px) { .checks li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* flow diagram: how ROMS uses the file */
+.flow { display: flex; flex-direction: column; }
+.fbox { background: var(--mat); border: 1.5px solid var(--rule); padding: 12px 16px; display: grid; grid-template-columns: 180px 1fr; gap: 6px 16px; }
+.fbox.file { background: var(--panel); }
+.fbox .where { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); line-height: 1.5; word-break: break-word; }
+.fbox .where b { display: block; font-family: var(--head); font-weight: 700; font-size: 1rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+.fbox .body { min-width: 0; font-size: 0.93rem; display: flex; flex-direction: column; gap: 4px; }
+.fbox .body p { font-size: 0.93rem; }
+.fbox .body mjx-container[display="true"] { margin: 0.3em 0 !important; }
+.farrow { align-self: center; color: var(--accent); font-size: 1.4rem; line-height: 1.5; text-align: center; padding: 2px 0; }
+.farrow small { display: block; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); line-height: 1.3; }
+.fsplit { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fsplit > .fbox { grid-template-columns: 1fr; }
+@media (max-width: 700px) { .fbox { grid-template-columns: 1fr; } .fsplit { grid-template-columns: 1fr; } }
+
+footer { margin-top: 56px; border-top: 4px solid var(--rule); padding-top: 14px; font-size: 0.85rem; color: var(--muted); }
+</style>
+<style>
+/* page-specific: status chips in tables */
+.chip { display: inline-block; font-family: var(--head); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 1px 8px; border: 1.5px solid currentColor; white-space: nowrap; }
+.chip.ok { color: #1d6b3a; }
+.chip.part { color: var(--accent); }
+.chip.no { color: var(--warn); }
+.chip.na { color: var(--muted); }
+</style>
+<div class="wrap">
+
+<header>
+  <div class="cover">
+    <div class="line"><span>Moana 2.0 · Field manual</span><span>Input data briefing</span></div>
+    <h1>Do we have the data for a one-month run?</h1>
+    <p class="lede">A check of every file in <code>/projects/f_omg_1/moa/moana/</code> against what ROMS needs for a run from 1 January to 1 February 2026, without rivers. Every number and figure on this page is read from the files on disk on 29 October 2026. Short answer: the grid, tides and atmosphere are ready; the initial condition and the boundary file are not yet complete; the climatology for nudging does not exist.</p>
+    <div class="meta">
+      <div><div class="k">Data folder</div><div class="v">/projects/f_omg_1/moa/moana/</div></div>
+      <div><div class="k">Run</div><div class="v">2026-01-01 00:00 → 2026-02-01 00:00 (31 days)</div></div>
+      <div><div class="k">Grid</div><div class="v">grid/moana_grid_N50.nc · 467 × 397 · N = 50</div></div>
+      <div><div class="k">Rivers</div><div class="v">not used in this run</div></div>
+      <div><div class="k">Jobs running</div><div class="v">63235036 download-bry (east) · 63235037 make-bry (waits)</div></div>
+      <div><div class="k">Page made</div><div class="v">2026-10-29</div></div>
+    </div>
+  </div>
+  <div class="contents">
+    <h4>Contents</h4>
+    <ol>
+      <li><span>1</span><a href="#ch1">Verdict: the eight ROMS input files</a></li>
+      <li><span>2</span><a href="#ch2">Grid and nudging coefficients</a></li>
+      <li><span>3</span><a href="#ch3">Initial condition</a></li>
+      <li><span>4</span><a href="#ch4">Boundary conditions</a></li>
+      <li><span>5</span><a href="#ch5">Atmosphere forcing</a></li>
+      <li><span>6</span><a href="#ch6">Tides</a></li>
+      <li><span>7</span><a href="#ch7">What must happen before the run</a></li>
+      <li><span>A</span><a href="#appa">Appendix A: every file on disk</a></li>
+      <li><span>B</span><a href="#appb">Appendix B: figure scripts</a></li>
+    </ol>
+  </div>
+</header>
+
+<!-- ============================ CHAPTER 1 ============================ -->
+<section class="chapter" id="ch1" style="--chn:'1'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 1</span><h2>Verdict</h2></div>
+
+    <h3 class="para">What ROMS reads, and what is on disk</h3>
+    <p>With the CPP options in <code>yaml/input_list.yaml</code> (BULK_FLUXES, SSH_TIDES, UV_TIDES, no rivers), ROMS opens eight kinds of file. The table gives each one, the file that is meant to fill it, and its state today. Three are ready, two are part way, two are missing, and one is not needed.</p>
+    <div>
+      <div class="tcap">Readiness of each ROMS input, 29 October 2026</div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>ROMS keyword</th><th>File on disk</th><th>State</th><th>What is missing</th></tr></thead>
+          <tbody>
+            <tr><td>GRDNAME</td><td><code>grid/moana_grid_N50.nc</code></td><td><span class="chip ok">ready</span></td><td>Nothing. 467 × 397 rho points, 50 levels, all four edges open.</td></tr>
+            <tr><td>TIDENAME</td><td><code>tide_forcing/moana_tides.nc</code></td><td><span class="chip ok">ready</span></td><td>Nothing. 15 constituents, phase zero 2026-01-01, so TIDE_START = 0.</td></tr>
+            <tr><td>FRCNAME</td><td><code>atm_forcing/moana_frc_ifs_2026-01-01_90D.nc</code></td><td><span class="chip ok">ready</span></td><td>Nothing in the data: 8 fields, 3-hourly, 90 days, no NaN. The script that made it is not in the repo (paragraph 5-3).</td></tr>
+            <tr><td>ININAME</td><td><code>initial_cond/roms_ready/ic_&lt;var&gt;_2026-01-01.nc</code></td><td><span class="chip part">partial</span></td><td>temp, salt, u, v are done, in four files. zeta, ubar and vbar are missing, and ROMS reads one file.</td></tr>
+            <tr><td>BRYNAME</td><td><code>boundary_cond/roms-ready/nz5km_N50_bry.nc</code></td><td><span class="chip no">not ready</span></td><td>Has u, v, ubar, vbar for south and north only. The raw data for all 4 sides and 5 fields is on disk for January, except the east currents (downloading).</td></tr>
+            <tr><td>NUDNAME</td><td><code>nudging_file/nz5km_nudgcoef_200km_1day.nc</code></td><td><span class="chip ok">ready</span></td><td>Nothing in the file. But nudging needs a climatology file, which does not exist. No M3_NudgeCoef (momentum).</td></tr>
+            <tr><td>CLMNAME</td><td>none (<code>climatology/</code> does not exist)</td><td><span class="chip no">absent</span></td><td>Not downloaded. Needed only if LnudgeTCLM or Lm3CLM is true.</td></tr>
+            <tr><td>SSFNAME</td><td>none</td><td><span class="chip na">not used</span></td><td>No rivers in this run: LuvSrc and LtracerSrc must be false.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3 class="para">Where the files sit</h3>
+    <p>All source data comes from Oceanum DataMesh: CMEMS GLO12 (1/12°) for the ocean and ECMWF IFS (0.25°) for the atmosphere. Every box is bigger than the grid on all sides, so the interpolation has data past the edges. The boundary strips are 2° wide, centred on each grid edge, and the east strip is requested in the −180 to 180 convention (−176° to −174°), which is 184° to 186° on the grid.</p>
+    <figure>
+      <div class="plot tall"><img src="figures/data_map.png" alt="Map of the ROMS depth with the grid edge and the boxes of the atmosphere forcing, the initial condition and the four boundary strips drawn around it"></div>
+      <figcaption>The grid (black), the atmosphere forcing box (orange dashes), the initial condition box (blue dots) and the four raw boundary strips (magenta). The colour is ROMS depth <code>h</code>, 10 m to 6000 m. Every edge point of the grid is a water point, so all four boundaries are open.</figcaption>
+    </figure>
+
+    <h3 class="para">Time covered</h3>
+    <p>The run needs data from 2026-01-01 00:00 to 2026-02-01 00:00, plus a little before and after so ROMS can interpolate in time at both ends. Every file on disk covers that, and most cover the full three months. The two hatched bars are the two gaps.</p>
+    <figure>
+      <div class="plot"><img src="figures/data_timeline.png" alt="Horizontal bars showing the first and last record of every input file against the one-month run window"></div>
+      <figcaption>First to last record of each input, read from the files. Grey band: the one-month run. Hatched: not on disk. The tide and nudging files have no time axis and are valid for any date. All time axes count from 2026-01-01 (TIME_REF = 20260101), in days for the boundary and forcing files and in seconds for the initial condition.</figcaption>
+    </figure>
+    <div class="callout"><span class="lbl">Note</span><span>The currents on the south, north and west edges and the atmosphere are already on disk for the full 3-month run (to 2026-04-01). Temperature, salinity and sea level on the boundaries are on disk for January only (<code>raw_jan2026/</code>). A 3-month run needs those three downloaded again for February and March.</span></div>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER 2 ============================ -->
+<section class="chapter" id="ch2" style="--chn:'2'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 2</span><h2>Grid and nudging coefficients</h2></div>
+
+    <h3 class="para">The grid file</h3>
+    <p><code>moana_grid_N50.nc</code> is the published Moana grid (Souza et al. 2023) with the vertical levels changed to 50 by <code>scripts/make_N50_grid.py</code>. The horizontal grid is uniform in longitude and Mercator in latitude. There is no rotation (<code>angle</code> is 0), so CMEMS eastward and northward velocities map onto ROMS u and v without rotation. Every file that was interpolated onto it (initial condition, boundary file, tides, nudging) was checked against it: the longitudes and latitudes agree, and the level count is 50 everywhere.</p>
+    <div>
+      <div class="tcap">Grid facts, read from the file</div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Item</th><th>Value</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>rho points</td><td class="n">467 × 397</td><td>eta × xi; 174,292 water points</td></tr>
+            <tr><td>longitude</td><td class="n">161.03° to 184.97°E</td><td>0 to 360 form, so no cut at 180°</td></tr>
+            <tr><td>latitude</td><td class="n">51.98°S to 31.03°S</td><td></td></tr>
+            <tr><td>depth h</td><td class="n">10 m to 6000 m</td><td>hmin 10, hmax 6000</td></tr>
+            <tr><td>levels</td><td class="n">N = 50</td><td>theta_s 6.0, theta_b 2.0, Tcline = hc = 250 m; Vtransform 2, Vstretching 5</td></tr>
+            <tr><td>open edges</td><td class="n">4</td><td>west 467, east 467, south 397, north 397 water points: no land on any edge</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="callout caution"><span class="lbl">Caution</span><span>The grid file moved to <code>grid/</code> on 2026-10-26. <code>scripts/make_ic.py</code>, <code>plot_bry_vertical_check.py</code> and <code>plot_ic_vertical_check.py</code> still point at the old path <code>/projects/f_omg_1/moa/moana/moana_grid_N50.nc</code> and will fail until it is changed (devlog 2026-10-29).</span></div>
+
+    <h3 class="para">The nudging file</h3>
+    <p><code>nz5km_nudgcoef_200km_1day.nc</code> comes from the Moana hindcast configuration. It holds <code>temp_NudgeCoef</code>, <code>salt_NudgeCoef</code> and <code>tracer_NudgeCoef</code>, all three identical: 1/day on the edge, falling to zero about 150 km inside, and zero in the interior. It has no <code>M3_NudgeCoef</code>, so momentum cannot be nudged to a climatology from this file; only tracers can.</p>
+    <figure>
+      <div class="plot"><img src="figures/data_nudging.png" alt="Map of the temperature nudging coefficient, 1 per day on the edges and zero inside, and two profiles across the band against distance in km"></div>
+      <figcaption>Left: <code>temp_NudgeCoef</code> on the top level. Right: the coefficient along 42°S from the west edge (blue) and along 175°E from the south edge (orange). The band is about 150 km wide; the name says 200 km, which is the e-folding design value, not where it reaches zero.</figcaption>
+    </figure>
+    <div class="callout warning"><span class="lbl">Warning</span><span>This file is useful only with a climatology file (CLMNAME) that gives temp and salt through the run. None exists: <code>oceanum_input/climatology/</code> was never created. For the January test, either run <code>download_clm.py</code> and <code>make_clm.py</code> (the devlog estimates a day or more for the download) or set LnudgeTCLM, LtracerCLM, Lm3CLM and LnudgeM3CLM to false and leave NUDNAME and CLMNAME out. Those switches are "(yet to decide)" in <code>Apps/moana/run.yaml</code>.</span></div>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER 3 ============================ -->
+<section class="chapter" id="ch3" style="--chn:'3'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 3</span><h2>Initial condition</h2></div>
+
+    <h3 class="para">What is on disk</h3>
+    <p>The raw CMEMS fields for 2026-01-01 (five 6-hourly records of thetao, so, uo, vo and 25 hourly records of zos, over the whole grid) are in <code>initial_cond/</code>. <code>scripts/make_ic.py</code> turned the first record into four ROMS-ready files, one per variable, each with <code>ocean_time = 0</code> seconds since 2026-01-01. The fields are complete: no NaN at any point, land set to zero, and the ranges are sensible for New Zealand in summer.</p>
+    <div>
+      <div class="tcap">ROMS-ready initial condition files (74 MB each)</div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Variable</th><th>File</th><th class="n">Shape</th><th class="n">Range at water points</th></tr></thead>
+          <tbody>
+            <tr><td>temp</td><td><code>ic_temp_2026-01-01.nc</code></td><td class="n">1 × 50 × 467 × 397</td><td class="n">0.52 to 24.24 °C</td></tr>
+            <tr><td>salt</td><td><code>ic_salt_2026-01-01.nc</code></td><td class="n">1 × 50 × 467 × 397</td><td class="n">32.55 to 35.80 PSU</td></tr>
+            <tr><td>u</td><td><code>ic_u_2026-01-01.nc</code></td><td class="n">1 × 50 × 467 × 396</td><td class="n">−0.53 to 0.94 m/s</td></tr>
+            <tr><td>v</td><td><code>ic_v_2026-01-01.nc</code></td><td class="n">1 × 50 × 466 × 397</td><td class="n">−0.82 to 0.78 m/s</td></tr>
+            <tr><td>zeta, ubar, vbar</td><td>none</td><td class="n">—</td><td class="n">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <figure>
+      <div class="plot"><img src="figures/data_ic.png" alt="Four maps of the initial condition on 2026-01-01: surface temperature, surface salinity, surface speed and the raw CMEMS sea level"></div>
+      <figcaption>The initial condition at the top s-level: temperature, salinity and current speed from the ROMS-ready files, and the raw CMEMS sea level <code>zos</code> at 2026-01-01 00:00 (there is no ROMS zeta file to show). The East Auckland Current and the Subtropical Front south of the South Island are visible. The sea level is −0.8 m to +0.8 m across the domain: the ROMS zeta must come from this field, not from zero, or the first days will have a large adjustment.</figcaption>
+    </figure>
+
+    <h3 class="para">What is missing</h3>
+    <div class="callout caution"><span class="lbl">Caution</span><span>ROMS reads one ININAME with zeta, ubar, vbar, u, v, temp and salt. Today there are four files and no zeta, ubar or vbar. The raw zos is on disk, so zeta is one more <code>make_ic.py</code> step (horizontal interpolation only). ubar and vbar are the depth means of u and v on the s-levels, which <code>make_bry.py</code> already computes for the boundaries. The four files then need joining into one.</span></div>
+    <p>The vertical interpolation was checked on 2026-10-23 (<code>plot_ic_vertical_check.py</code>): no NaN at ocean points and the values agree with the CMEMS levels to within the gradient times the distance. The <code>ic_zlevels_*</code> files next to the IC files are the check products, not ROMS inputs.</p>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER 4 ============================ -->
+<section class="chapter" id="ch4" style="--chn:'4'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 4</span><h2>Boundary conditions</h2></div>
+
+    <h3 class="para">Raw strips: four sides, five fields</h3>
+    <p>The boundary file needs zeta, temp, salt, u, v (and ubar, vbar from u and v) on each of the four open edges. <code>scripts/download_bry.py</code> fetches a 2° strip around each edge from DataMesh, one datasource per run. The table gives what has arrived.</p>
+    <div>
+      <div class="tcap">Raw boundary strips on disk</div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Field (CMEMS name)</th><th>Folder</th><th>Sides</th><th>Period</th><th>Records</th><th>State</th></tr></thead>
+          <tbody>
+            <tr><td>uo, vo</td><td><code>raw/</code></td><td>south, north, west</td><td>2025-12-31 to 2026-04-02</td><td>369, 6-hourly</td><td><span class="chip ok">on disk</span></td></tr>
+            <tr><td>uo, vo</td><td><code>raw/</code></td><td>east</td><td>2025-12-31 to 2026-04-02</td><td>369, 6-hourly</td><td><span class="chip part">downloading</span></td></tr>
+            <tr><td>thetao</td><td><code>raw_jan2026/</code></td><td>all four</td><td>2025-12-30 to 2026-02-03</td><td>141, 6-hourly</td><td><span class="chip ok">on disk</span></td></tr>
+            <tr><td>so</td><td><code>raw_jan2026/</code></td><td>all four</td><td>2025-12-30 to 2026-02-03</td><td>141, 6-hourly</td><td><span class="chip ok">on disk</span></td></tr>
+            <tr><td>zos</td><td><code>raw_jan2026/</code></td><td>all four</td><td>2025-12-30 to 2026-02-03</td><td>841, hourly</td><td><span class="chip ok">on disk</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p>The east current strip is SLURM job 63235036, started 2026-10-29 14:01, still in the query after more than an hour at the time of writing. The same request for the west side on 2026-10-23 timed out after 2 hours (8 retries of 900 s), so this job can fail the same way. The three January jobs (thetao, so, zos) each took about 35 minutes.</p>
+    <figure>
+      <div class="plot wide"><img src="figures/data_bry_raw.png" alt="Twelve panels: for each of the four sides, surface temperature, surface salinity and sea level through January as time against distance along the edge"></div>
+      <figcaption>The raw January strips at the row nearest each grid edge, as time (up) against distance along the edge. Columns: surface temperature, surface salinity, sea level. No NaN at any edge cell, no gap in time, and the eddies drift smoothly along the edges. The faint horizontal stripes in temperature are the daily cycle in the 6-hourly instantaneous fields. The sea level has no tide (CMEMS GLO12 is tide-free), which is right for ADD_FSOBC with SSH_TIDES.</figcaption>
+    </figure>
+
+    <h3 class="para">The ROMS-ready file as it is now</h3>
+    <p><code>roms-ready/nz5km_N50_bry.nc</code> was written on 2026-10-23 by <code>scripts/make_bry.py</code> from the south and north current strips. It holds <code>u</code>, <code>v</code>, <code>ubar</code>, <code>vbar</code> for those two sides on 369 records of <code>bry_time</code> (−1 to 91 days since 2026-01-01), no NaN. The vertical interpolation was checked on 2026-10-23: at s-levels within 1 m of a CMEMS level the difference is 0.01 to 0.04 m/s.</p>
+    <figure>
+      <div class="plot wide"><img src="figures/data_bry_ready.png" alt="For the south and north edges, a vertical section of v at the first record and vbar through the run as time against longitude"></div>
+      <figcaption>Left: v on the s-levels at 2026-01-01 00:00 on the south (top) and north (bottom) edges, sand = bottom. Right: vbar for all 369 records; the dotted line is the end of the one-month run. On the south edge between 167.5° and 170.5°E (Campbell Plateau, h 180 to 800 m) vbar changes from record to record about three times faster than elsewhere (mean 6-hour change 0.010 m/s against 0.003 m/s). It is in the raw CMEMS field, not the interpolation; worth a look but not a blocker.</figcaption>
+    </figure>
+
+    <h3 class="para">What is missing</h3>
+    <div class="callout warning"><span class="lbl">Warning</span><span>The boundary file has 2 of 4 sides and 1 of 5 fields. Job 63235037 (<code>make_bry.slurm</code>, waits for the east download) will write all four sides, but still only u and v: <code>make_bry.py</code> reads <code>raw/&lt;side&gt;/</code> and the January thetao, so and zos files are in <code>raw_jan2026/</code> on purpose, because their time range is different. To get temp, salt and zeta into the file, <code>make_bry.py</code> must also read <code>raw_jan2026/</code> (the script already handles one time axis per field and joins the east tile across 180°), and the output must be cut to the January range or ROMS must be told to stop at day 31.</span></div>
+    <p>Two settings files disagree with the script: <code>yaml/make_bry.yaml</code> writes to <code>boundary_cond/moana_bry.nc</code> and reads a glob that matches nothing, while <code>make_bry.py</code> has its own hard-coded paths and writes <code>roms-ready/nz5km_N50_bry.nc</code>. The script is what runs; the yaml is not read.</p>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER 5 ============================ -->
+<section class="chapter" id="ch5" style="--chn:'5'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 5</span><h2>Atmosphere forcing</h2></div>
+
+    <h3 class="para">The file</h3>
+    <p><code>atm_forcing/moana_frc_ifs_2026-01-01_90D.nc</code> (200 MB, written 2026-10-28) has the eight fields BULK_FLUXES needs, on the ECMWF IFS 0.25° grid: 99 longitudes (160.75° to 185.25°E, no cut at 180°) by 87 latitudes (52.25°S to 30.75°S), 724 records every 3 hours from 2025-12-31 15:00 to 2026-04-01 00:00. The time axis is "days since 2026-01-01" and runs from −0.375 to 90.0, so ROMS has data before the start. Not one NaN in any field.</p>
+    <div>
+      <div class="tcap">Forcing variables, ranges over the 90 days</div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Variable</th><th>Units</th><th class="n">Min</th><th class="n">Max</th><th>Comment</th></tr></thead>
+          <tbody>
+            <tr><td>Uwind, Vwind</td><td>m/s</td><td class="n">−26.4</td><td class="n">31.5</td><td>10 m wind; peaks are storms, see the time series</td></tr>
+            <tr><td>Tair</td><td>°C</td><td class="n">−5.4</td><td class="n">34.5</td><td>2 m air temperature; extremes are over land</td></tr>
+            <tr><td>Pair</td><td>mbar</td><td class="n">964.9</td><td class="n">1042</td><td>used by ATM_PRESS and PRESS_COMPENSATE</td></tr>
+            <tr><td>Qair</td><td>%</td><td class="n">19.7</td><td class="n">100</td><td>relative humidity, the form BULK_FLUXES expects</td></tr>
+            <tr><td>rain</td><td>kg m⁻² s⁻¹</td><td class="n">0</td><td class="n">0.0127</td><td>up to 46 mm/h; used by EMINUSP</td></tr>
+            <tr><td>swrad</td><td>W m⁻²</td><td class="n">0</td><td class="n">1032</td><td>downward shortwave, daily cycle present</td></tr>
+            <tr><td>lwrad_down</td><td>W m⁻²</td><td class="n">209.6</td><td class="n">444.9</td><td>downward longwave, for LONGWAVE_OUT</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <figure>
+      <div class="plot wide"><img src="figures/data_atm.png" alt="Top: maps of wind, air temperature, pressure and shortwave radiation on 15 January 2026 00 UTC. Bottom: domain-mean time series of wind speed, air temperature, shortwave and rain over the 90 days"></div>
+      <figcaption>Top: 2026-01-15 00:00 UTC (13:00 local), a low pressure centre over the North Island with a strong westerly jet south of it. Bottom: domain means through the 90 days; grey is the one-month run. The shortwave shows the daily cycle, the rain the passing fronts. The wind is strongest around day 23.</figcaption>
+    </figure>
+
+    <h3 class="para">Fit with the grid</h3>
+    <p>The forcing box extends 0.25° beyond the grid on every side, so every ROMS point has IFS cells around it. The 0.25° cells are about 20 km across against 5 km for the grid; ROMS interpolates in space at run time. Land values are included (the file is not masked), which ROMS needs because its land points are not the same as IFS land points.</p>
+
+    <h3 class="para">Where the file came from</h3>
+    <div class="callout"><span class="lbl">Note</span><span>No script in <code>scripts/</code> writes this file, it has no global attributes, and the devlog has no entry for it. The devlog of 2026-10-20 says a time series must be stitched from many IFS forecast cycles (each cycle gives one forecast, the fluxes are NaN at step 0). The file has no NaN and no gaps, so that stitching was done somewhere. For the reproducibility goal, the script and the choice of cycles and lead times (analysis +0 to +12 h of each 00 and 12 UTC cycle, or something else) must be put in the repo and the devlog.</span></div>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER 6 ============================ -->
+<section class="chapter" id="ch6" style="--chn:'6'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 6</span><h2>Tides</h2></div>
+
+    <h3 class="para">The tide file</h3>
+    <p><code>tide_forcing/moana_tides.nc</code> (138 MB, written 2026-10-26 by <code>scripts/make_tides.py</code>) has the 15 TPXO9-atlas-v5 constituents on the rho grid: <code>tide_Eamp</code>, <code>tide_Ephase</code> for sea level and <code>tide_Cmax</code>, <code>tide_Cmin</code>, <code>tide_Cangle</code>, <code>tide_Cphase</code> for the current ellipses. The phases are relative to 2026-01-01 (<code>zero_phase_date</code> = 20260101), the model start, so TIDE_START is 0 in the ROMS input. The nodal correction is for 2026-02-15, the middle of a three-month run; for a one-month run that is 30 days off the middle, which changes the amplitudes by much less than 1%. The largest M2 amplitude is 1.24 m, the largest M2 current 1.36 m/s in Cook Strait. The full walkthrough of this file is <a href="tide_page.html">the tide file manual</a>.</p>
+    <figure>
+      <div class="plot wide"><img src="figures/tide_file.png" alt="Three maps: M2 and K1 elevation amplitude with phase lines, and the M2 current semi-major axis"></div>
+      <figcaption>M2 and K1 elevation amplitude with phase lines every 30°, and the M2 current semi-major axis. Same figure as in the tide manual.</figcaption>
+    </figure>
+    <div class="callout"><span class="lbl">Note</span><span>With ADD_FSOBC and ADD_M2OBC the tide is added to the boundary zeta, ubar and vbar from the boundary file. Those fields must be tide-free, which the CMEMS GLO12 fields are (chapter 4). Once the boundary file has zeta for all sides, the tides and the boundary file work together with no further step.</span></div>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER 7 ============================ -->
+<section class="chapter" id="ch7" style="--chn:'7'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 7</span><h2>What must happen before the run</h2></div>
+
+    <h3 class="para">In order</h3>
+    <ol class="checks" style="counter-reset: none">
+      <li><span class="k">1 · east currents</span><span>Wait for job 63235036. If it times out as the west side did on 2026-10-23, run it again; the three January jobs show DataMesh can answer a smaller request in 35 minutes, so a January-only east request (<code>START 2025-12-31</code>, <code>END 2026-02-01</code>) is a fallback.</span></li>
+      <li><span class="k">2 · boundary file</span><span>Let <code>make_bry.py</code> read <code>raw_jan2026/</code> as well as <code>raw/</code>, then run it for the January range so the file has zeta, temp, salt, u, v, ubar, vbar on all four sides. Check the result with <code>plot_bry_vertical_check.py</code> for temp and salt, which was not possible before.</span></li>
+      <li><span class="k">3 · initial condition</span><span>Add zeta from <code>ic_zos_raw_2026-01-01.nc</code>, compute ubar and vbar from u and v, and join the four files into one ININAME. Fix the grid path in <code>make_ic.py</code> first.</span></li>
+      <li><span class="k">4 · nudging</span><span>Decide: no nudging for the January test (set the four CLM switches false), or download and build the climatology, which costs a day or more of DataMesh queries. The nudging file itself is fine either way.</span></li>
+      <li><span class="k">5 · forcing provenance</span><span>Put the script that made <code>moana_frc_ifs_2026-01-01_90D.nc</code> in <code>scripts/</code>, and a devlog entry with the cycles and lead times used.</span></li>
+      <li><span class="k">6 · ROMS input</span><span>Fill <code>Apps/moana/run.yaml</code> and <code>params.yaml</code>: N 50, Vstretching 5, theta_s 6, theta_b 2, Tcline 250, TIME_REF 20260101, DSTART 0, TIDE_START 0, NTIMES for 31 days, the file names above, rivers off.</span></li>
+    </ol>
+    <div class="callout caution"><span class="lbl">Caution</span><span>The vertical settings are "(yet to decide)" in <code>params.yaml</code>, but every file on disk was built with the moana_in candidate (N 50, Vstretching 5, theta_s 6.0, theta_b 2.0, Tcline 250). If the decision goes another way, the initial condition, the boundary file and the nudging file must all be made again.</span></div>
+  </div>
+</section>
+
+<!-- ============================ APPENDIX A ============================ -->
+<section class="chapter" id="appa" style="--chn:'A'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Appendix A</span><h2>Every file on disk</h2></div>
+    <p>All paths are under <code>/projects/f_omg_1/moa/moana/</code>. Total 5.3 GB, of which 2.5 GB is the three 3-month current strips. Logs and check products (<code>*_zlevels_*</code>, <code>*.log</code>) are left out.</p>
+    <div>
+      <div class="tcap">Data files, 29 October 2026</div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>File</th><th class="n">Size</th><th class="n">Written</th><th>Content</th></tr></thead>
+          <tbody>
+            <tr class="group"><td colspan="4">Grid and nudging</td></tr>
+            <tr><td><code>grid/moana_grid_N50.nc</code></td><td class="n">52 MB</td><td class="n">2026-10-21</td><td>ROMS grid, 50 levels</td></tr>
+            <tr><td><code>nudging_file/nz5km_nudgcoef_200km_1day.nc</code></td><td class="n">225 MB</td><td class="n">2026-10-20</td><td>temp, salt, tracer nudging coefficients</td></tr>
+            <tr class="group"><td colspan="4">Atmosphere</td></tr>
+            <tr><td><code>oceanum_input/atm_forcing/moana_frc_ifs_2026-01-01_90D.nc</code></td><td class="n">200 MB</td><td class="n">2026-10-28</td><td>8 fields, 3-hourly, 2025-12-31 15:00 to 2026-04-01</td></tr>
+            <tr class="group"><td colspan="4">Initial condition</td></tr>
+            <tr><td><code>oceanum_input/initial_cond/ic_{thetao,so,uo_vo,zos}_raw_2026-01-01.nc</code></td><td class="n">50 + 40 + 112 + 7 MB</td><td class="n">2026-10-21</td><td>raw CMEMS, full grid, 2026-01-01 to 01-02</td></tr>
+            <tr><td><code>oceanum_input/initial_cond/ic_*_raw_2025-01-01.nc</code></td><td class="n">155 MB</td><td class="n">2026-10-17</td><td>old test date, not used</td></tr>
+            <tr><td><code>oceanum_input/initial_cond/roms_ready/ic_{temp,salt,u,v}_2026-01-01.nc</code></td><td class="n">4 × 74 MB</td><td class="n">2026-10-23</td><td>ROMS-ready, one variable each</td></tr>
+            <tr class="group"><td colspan="4">Boundary</td></tr>
+            <tr><td><code>oceanum_input/boundary_cond/raw/{north,south,west}/uo_vo_*_raw_2026-01-01_2026-03-31.nc</code></td><td class="n">877 + 854 + 812 MB</td><td class="n">2026-10-22/23</td><td>currents, 369 records</td></tr>
+            <tr><td><code>oceanum_input/boundary_cond/raw_jan2026/&lt;side&gt;/{thetao,so,zos}_*_2025-12-31_2026-02-01.nc</code></td><td class="n">12 files, 1.1 GB</td><td class="n">2026-10-29</td><td>January temperature, salinity, sea level, 4 sides</td></tr>
+            <tr><td><code>oceanum_input/boundary_cond/roms-ready/nz5km_N50_bry.nc</code></td><td class="n">239 MB</td><td class="n">2026-10-23</td><td>u, v, ubar, vbar south and north</td></tr>
+            <tr class="group"><td colspan="4">Tides</td></tr>
+            <tr><td><code>oceanum_input/tide_forcing/tpxo9_atlas_v5_moana.nc</code></td><td class="n">92 MB</td><td class="n">2026-10-08</td><td>TPXO cut, 15 constituents</td></tr>
+            <tr><td><code>oceanum_input/tide_forcing/moana_tides.nc</code></td><td class="n">138 MB</td><td class="n">2026-10-26</td><td>ROMS tide file</td></tr>
+            <tr class="group"><td colspan="4">Other</td></tr>
+            <tr><td><code>Nikki_run/</code>, <code>Suman_run/</code></td><td class="n">empty</td><td class="n">2026-10-07</td><td>run folders, nothing inside</td></tr>
+            <tr><td><code>OceanumAPI.enc</code>, <code>README_OceanumAPI.md</code></td><td class="n">—</td><td class="n">2026-10-06</td><td>DataMesh token and how to unlock it</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ APPENDIX B ============================ -->
+<section class="chapter" id="appb" style="--chn:'B'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Appendix B</span><h2>Figure scripts</h2></div>
+    <h3 class="para">How to make every figure again</h3>
+    <p>Each figure is one short script in <code>webpage_folder/</code>. Run them in the <code>moana_python</code> environment from inside that folder; they write PNGs to <code>webpage_folder/figures/</code>. Paths and colours are in <code>common.py</code>. The tide figure is <code>fig_tide_file.py</code> from the tide manual.</p>
+    <div>
+      <div class="tcap">Figure scripts</div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Figure</th><th>Script</th><th>Reads</th></tr></thead>
+          <tbody>
+            <tr><td>Map of all input boxes</td><td><code>fig_data_map.py</code></td><td>grid, forcing, raw IC, raw strips</td></tr>
+            <tr><td>Time covered by each input</td><td><code>fig_data_timeline.py</code></td><td>every file with a time axis</td></tr>
+            <tr><td>Nudging coefficient</td><td><code>fig_data_nudging.py</code></td><td>nudging file, grid</td></tr>
+            <tr><td>Initial condition maps</td><td><code>fig_data_ic.py</code></td><td>ROMS-ready IC, raw zos, grid</td></tr>
+            <tr><td>Raw boundary strips through January</td><td><code>fig_data_bry_raw.py</code></td><td><code>raw_jan2026/</code>, grid</td></tr>
+            <tr><td>ROMS-ready boundary file</td><td><code>fig_data_bry_ready.py</code></td><td>boundary file, grid</td></tr>
+            <tr><td>Atmosphere forcing</td><td><code>fig_data_atm.py</code></td><td>forcing file</td></tr>
+            <tr><td>Tide file overview</td><td><code>fig_tide_file.py</code></td><td>tide file</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Source: the files under <code>/projects/f_omg_1/moa/moana/</code> on 2026-10-29, the SLURM logs next to them, <code>docs/devlog.md</code> (entries 2026-10-20 to 2026-10-29), <code>yaml/input_list.yaml</code>, <code>Apps/moana/run.yaml</code> and <code>params.yaml</code>. Page made 2026-10-29.
+</footer>
+
+</div>

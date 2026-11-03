@@ -2,6 +2,86 @@
 
 Newest entry first.
 
+## 2026-10-29
+
+### January uo/vo strips cut from the 3-month files
+
+- Problem: `raw_jan2026/<side>/` had thetao, so and zos for January but no
+  uo/vo, while `raw/<side>/` had uo/vo for the full 3 months (south, north,
+  west). A new download of the same data would take 30 to 60 min per side.
+- Handling: new `scripts/slice_bry_raw.py` cuts START − 1 day to END + 2 days
+  (the `download_bry.py` margin) out of the `raw/<side>/` uo/vo files and
+  writes `raw_jan2026/<side>/uo_vo_<side>_raw_2025-12-31_2026-02-01.nc`.
+  Monthly files that overlap are joined and sorted; a side whose files do
+  not cover the window is skipped; an output that exists is not rewritten.
+- Result: south, north, west written (137 records, 2025-12-31 to
+  2026-02-03, 300 to 330 MB each). Values equal the source; lon, lat and
+  times match the thetao strips. East is skipped until job 63241549
+  (east uo/vo for January) ends; then run the script again.
+
+### Input data briefing for a one-month run
+
+- Problem: no single place said which ROMS input files are ready for a run
+  from 2026-01-01 to 2026-02-01 (no rivers).
+- Handling: new `webpage_folder/data_briefing.html`, in the same field-manual
+  style as `tide_page.html`, with seven figure scripts
+  `webpage_folder/fig_data_*.py` (map of all input boxes, time coverage,
+  nudging band, IC maps, raw boundary strips through January, ROMS-ready
+  boundary file, atmosphere forcing). `common.py` has the new paths.
+- Result, from the files on disk:
+  - Ready: grid, tide file, atmosphere forcing (8 fields, 3-hourly,
+    2025-12-31 15:00 to 2026-04-01, no NaN), nudging file (temp, salt,
+    tracer identical; no M3_NudgeCoef).
+  - Partial: IC has temp, salt, u, v in four files; no zeta, ubar, vbar.
+  - Not ready: boundary file has u, v, ubar, vbar for south and north only.
+    Raw January thetao, so, zos are on disk for all 4 sides (no NaN at the
+    edge rows), but `make_bry.py` reads only `raw/`, so job 63235037 will
+    still give u and v only. East uo/vo is still downloading (63235036).
+  - Absent: climatology (`climatology/` does not exist), so nudging cannot
+    be on for this run unless it is downloaded.
+  - No script in `scripts/` makes `moana_frc_ifs_2026-01-01_90D.nc`, and the
+    file has no global attributes. Provenance is (yet to decide).
+  - South edge 167.5 to 170.5°E (Campbell Plateau): vbar changes between
+    6-hourly records 3x faster than elsewhere; it is in the raw CMEMS field.
+
+## 2026-10-29
+
+### East boundary strip and a four-side boundary file
+
+- Problem: `raw/` had the south, north and west uo/vo strips (369 records,
+  2025-12-31 to 2026-04-02 each) but no east strip. The ROMS-ready file
+  `nz5km_N50_bry.nc` had only the south and north sides.
+- Handling: `yaml/download_bry.yaml` SIDES is now [east]. Job 63235036
+  downloads it. `scripts/make_bry.py` SIDES is now all four sides.
+- Job 63235036 failed after 1 h 36 min with the same DataMesh read timeout
+  as the west attempt (900 s, 8 retries, no file). The one-month east strips
+  of thetao and so took minutes. Thus the east uo/vo strip is now three
+  one-month jobs (`yaml/download_bry_east_{jan,feb,mar}.yaml`, jobs
+  63241549, 63241550, 63241551). The chunks overlap by the script's margin;
+  `make_bry.py` drops duplicate times. Job 63241552 (make-bry, all four
+  sides) runs after the three (afterok).
+- February (63241550) and March (63241551) each took less than 30 min.
+  January (63241549) failed with the same read timeout after 1 h 53 min.
+  January is now two half-month jobs (`yaml/download_bry_east_jan1.yaml`,
+  `jan2.yaml`; jobs 63246202, 63246203). Job 63246204 (make-bry) runs after
+  the two. Result: (yet to decide).
+- DataMesh reply time does not scale with the query size: a one-month east
+  strip of uo/vo took 30 min or timed out, while thetao and so one-month
+  strips took minutes. Cause: ❓ UNKNOWN.
+- Job 63234976 failed at once: the grid file moved to
+  `/projects/f_omg_1/moa/moana/grid/` on 2026-10-26. The GRID path in
+  `yaml/download_bry.yaml` and `scripts/make_bry.py` is now the new one.
+  `make_ic.py`, `plot_bry_vertical_check.py` and `plot_ic_vertical_check.py`
+  still have the old path.
+- The yaml files moved to `yaml/`, so the job is called with the yaml path:
+  `sbatch scripts/download_bry.slurm yaml/download_bry.yaml`.
+- All sides still have uo and vo only in `raw/`. For a one-month test, three
+  jobs download thetao (63236544), so (63236545) and zos (63236546) on all
+  four sides for 2025-12-31 to 2026-02-01, one job per variable so they run
+  in parallel. Configs: `yaml/download_bry_<var>.yaml`. Output goes to
+  `boundary_cond/raw_jan2026/<side>/`, not `raw/`, because `make_bry.py`
+  reads every file in `raw/<side>/` and these files have another time range.
+
 ## 2026-10-27
 
 ### Tide webpage: maths, phases and nodal corrections

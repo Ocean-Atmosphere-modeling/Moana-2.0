@@ -1,0 +1,22 @@
+# East uo/vo strip, half a month (2026-01-01 to 2026-01-15). The full 3-month query and the January query
+# timed out on DataMesh (jobs 63235036, 63241549); February and March one-month queries took minutes.
+# Run: sbatch scripts/download_bry.slurm yaml/download_bry_east_jan1.yaml
+# The script adds one day before and two days after, so the chunks overlap; make_bry.py drops duplicate times.
+
+# --- source ---
+DATASOURCE: cmems_mod_glo_phy-cur_anfc_0-083deg_pt6h-i
+LON_CONVENTION: "-180_180"        # the DATASOURCE's convention, not the grid's
+VARIABLES: [uo, vo]
+
+# --- ROMS grid: the four bboxes are computed from it ---
+GRID: /projects/f_omg_1/moa/moana/grid/moana_grid_N50.nc
+PAD: 1.0                          # degrees around each boundary line
+SIDES: [east]
+
+# --- time: first and last day of this chunk ---
+START: "2025-12-01"
+END: "2026-01-15"
+
+# --- output: one file per side, in OUTPUT_DIR/<side>/ ---
+OUTPUT_DIR: /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/raw
+name: uo_vo
