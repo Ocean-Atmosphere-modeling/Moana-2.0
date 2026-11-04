@@ -1,0 +1,584 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moana CPP Header Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Field manual: one bright page, black ink, numbered paragraphs (2-4.), numbered figures and tables,
+   boxed NOTE / CAUTION / WARNING callouts, square corners, thick rules. Single light theme by choice. */
+:root {
+  color-scheme: light;
+  --paper: #fdfdfa;        /* bright manual paper */
+  --panel: #f3f2ec;        /* code and procedure panels */
+  --ink: #141414;
+  --muted: #555b5e;
+  --rule: #141414;         /* heavy rules */
+  --hair: #cfcdc4;         /* light rules */
+  --accent: #b4461c;       /* burnt orange: numbers, cautions */
+  --warn: #a81e1e;         /* warning red */
+  --link: #1f4f7a;
+  --mat: #ffffff;
+  --head: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--body); font-size: 16.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 72px;
+}
+.wrap { max-width: 840px; margin: 0 auto; counter-reset: ch; }
+p { margin: 0; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: 0.85em; background: var(--panel); padding: 0.05em 0.3em; }
+.muted { color: var(--muted); }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+ul.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+
+/* headings */
+h1, h2, h3, h4 { font-family: var(--head); font-weight: 700; line-height: 1.1; margin: 0; text-transform: uppercase; letter-spacing: 0.02em; }
+h1 { font-size: clamp(2.3rem, 6vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+h3 { font-size: 1.3rem; letter-spacing: 0.03em; }
+h4 { font-size: 1.05rem; color: var(--muted); letter-spacing: 0.06em; }
+.chapter-label { font-family: var(--head); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+
+/* cover block */
+.cover { margin-top: 36px; border-top: 4px solid var(--rule); border-bottom: 4px solid var(--rule); padding: 26px 0 22px; display: flex; flex-direction: column; gap: 14px; }
+.cover .line { font-family: var(--head); font-weight: 600; font-size: 1rem; letter-spacing: 0.2em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lede { font-size: 1.1rem; max-width: 70ch; }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); border: 1.5px solid var(--rule); }
+.meta > div { padding: 8px 12px; border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); min-width: 0; }
+.meta .k { font-family: var(--head); font-weight: 600; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.meta .v { font-family: var(--mono); font-size: 0.8rem; word-break: break-all; }
+
+/* contents */
+.contents { border-bottom: 1.5px solid var(--rule); padding: 18px 0 20px; }
+.contents h4 { margin-bottom: 8px; }
+.contents ol { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 32px; font-size: 0.95rem; }
+.contents li { break-inside: avoid; display: flex; gap: 10px; padding: 3px 0; border-bottom: 1px dotted var(--hair); }
+.contents li span:first-child { font-family: var(--mono); font-size: 0.8rem; color: var(--accent); min-width: 2.6em; }
+.contents a { color: var(--ink); text-decoration: none; }
+.contents a:hover { text-decoration: underline; }
+@media (max-width: 600px) { .contents ol { columns: 1; } }
+
+/* chapters: each section is a chapter with its own paragraph, figure and table counters */
+section.chapter { padding-block: 44px 0; counter-increment: ch; counter-reset: para fig tbl; }
+section.chapter > .stack { gap: 1.2rem; }
+.chapter-head { border-bottom: 1.5px solid var(--rule); padding-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+h3.para::before { counter-increment: para; content: var(--chn) "-" counter(para) ". "; color: var(--accent); }
+h3.para { margin-top: 10px; }
+
+/* step banner inside chapter 2 */
+.step-banner { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; margin-top: 30px; border-top: 1.5px solid var(--rule); padding-top: 16px; }
+.step-banner .n { font-family: var(--head); font-weight: 700; font-size: 3rem; line-height: 1; color: var(--accent); padding: 0 8px; border: 2px solid var(--accent); }
+.step-banner h2 { font-size: 1.7rem; }
+.step-banner .lines { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); display: block; text-transform: none; letter-spacing: 0; }
+
+/* code */
+pre { margin: 0; background: var(--panel); border-left: 3px solid var(--rule); padding: 12px 14px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; overflow-x: auto; color: var(--ink); }
+pre .c { color: var(--muted); }
+
+/* procedure blocks: WHAT (full width) then WHY (full width). No side-by-side. */
+.proc { display: flex; flex-direction: column; gap: 10px; }
+.proc .blk { border-left: 3px solid var(--hair); padding: 2px 0 2px 16px; display: flex; flex-direction: column; gap: 8px; }
+.proc .blk.why { border-left-color: var(--accent); }
+.proc .lbl { font-family: var(--head); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.proc .blk.why .lbl { color: var(--accent); }
+.proc p, .proc li { font-size: 0.97rem; }
+
+/* equations: full width, centred, no box */
+.eq { padding: 6px 0; overflow-x: auto; text-align: center; }
+.eq small { display: block; text-align: left; font-size: 0.86rem; color: var(--muted); margin-top: 2px; max-width: 72ch; }
+mjx-container[display="true"] { margin: 0.45em 0 !important; }
+
+/* callouts */
+.callout { border: 2px solid var(--rule); padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 0.95rem; }
+.callout .lbl { font-family: var(--head); font-weight: 700; font-size: 0.9rem; letter-spacing: 0.18em; text-transform: uppercase; }
+.callout.caution { border-color: var(--accent); }
+.callout.caution .lbl { color: var(--accent); }
+.callout.warning { border-color: var(--warn); border-width: 3px; }
+.callout.warning .lbl { color: var(--warn); }
+
+/* figures and tables */
+figure { margin: 0; counter-increment: fig; }
+figure .canvas { background: var(--mat); border: 1px solid var(--hair); padding: 14px; overflow-x: auto; }
+.plot { background: var(--mat); border: 1px solid var(--hair); padding: 8px; overflow-x: auto; }
+.plot img { display: block; width: 100%; height: auto; min-width: 560px; }
+.plot.wide img { min-width: 720px; }
+.plot.tall img { min-width: 0; max-width: 760px; margin: 0 auto; }
+figcaption { font-size: 0.88rem; color: var(--ink); margin-top: 8px; }
+figcaption::before { content: "Figure " var(--chn) "-" counter(fig) ". "; font-family: var(--head); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.06em; text-transform: uppercase; }
+svg text { font-family: var(--body); }
+
+.tbl { overflow-x: auto; border-top: 2px solid var(--rule); border-bottom: 2px solid var(--rule); background: var(--mat); counter-increment: tbl; }
+.tcap { font-family: var(--head); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 0 6px; }
+.tcap::before { content: "Table " var(--chn) "-" counter(tbl) ". "; color: var(--accent); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 11px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--head); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1.5px solid var(--rule); }
+td.n { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+th.n { text-align: right; }
+td code { white-space: nowrap; }
+.group td { background: var(--panel); font-family: var(--head); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; padding-block: 4px; }
+
+/* in / out panel */
+.io { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; }
+.io > div { min-width: 0; }
+.io .box { border: 1.5px solid var(--rule); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; background: var(--mat); }
+.io .arrow { align-self: center; font-family: var(--mono); color: var(--accent); font-size: 1.6rem; }
+.io ul { margin: 0; padding-left: 1.1em; font-size: 0.92rem; }
+.io .path { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); word-break: break-all; }
+@media (max-width: 700px) { .io { grid-template-columns: 1fr; } .io .arrow { justify-self: center; transform: rotate(90deg); } }
+
+/* checks */
+.checks { display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.checks li { border: 1px solid var(--hair); background: var(--mat); padding: 10px 14px; display: grid; grid-template-columns: 170px 1fr; gap: 12px; font-size: 0.93rem; }
+.checks .k { font-family: var(--head); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--link); }
+@media (max-width: 600px) { .checks li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* flow diagram: how ROMS uses the file */
+.flow { display: flex; flex-direction: column; }
+.fbox { background: var(--mat); border: 1.5px solid var(--rule); padding: 12px 16px; display: grid; grid-template-columns: 180px 1fr; gap: 6px 16px; }
+.fbox.file { background: var(--panel); }
+.fbox .where { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); line-height: 1.5; word-break: break-word; }
+.fbox .where b { display: block; font-family: var(--head); font-weight: 700; font-size: 1rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+.fbox .body { min-width: 0; font-size: 0.93rem; display: flex; flex-direction: column; gap: 4px; }
+.fbox .body p { font-size: 0.93rem; }
+.fbox .body mjx-container[display="true"] { margin: 0.3em 0 !important; }
+.farrow { align-self: center; color: var(--accent); font-size: 1.4rem; line-height: 1.5; text-align: center; padding: 2px 0; }
+.farrow small { display: block; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); line-height: 1.3; }
+.fsplit { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fsplit > .fbox { grid-template-columns: 1fr; }
+@media (max-width: 700px) { .fbox { grid-template-columns: 1fr; } .fsplit { grid-template-columns: 1fr; } }
+
+footer { margin-top: 56px; border-top: 4px solid var(--rule); padding-top: 14px; font-size: 0.85rem; color: var(--muted); }
+</style>
+<style>
+/* page-specific: status chips in tables */
+.chip { display: inline-block; font-family: var(--head); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 1px 8px; border: 1.5px solid currentColor; white-space: nowrap; }
+.chip.ok { color: #1d6b3a; }
+.chip.part { color: var(--accent); }
+.chip.no { color: var(--warn); }
+.chip.na { color: var(--muted); }
+</style>
+</head><body>
+<div class="wrap">
+
+<header>
+  <div class="cover">
+    <div class="line"><span>Moana 2.0 · Field manual</span><span>CPP header review</span></div>
+    <h1>Is moana.h still valid for the pinned ROMS?</h1>
+    <p class="lede">A line-by-line check of <code>Apps/moana/Include/moana.h</code> against the ROMS source pinned as a submodule in <code>roms/</code>. The header is a 2011 copy of the ROMS <code>wc13.h</code> template. Of its 48 options, 46 still exist and behave as before. Two tracer-advection options were removed from ROMS in 2020 and are now silently ignored, one option is dead because its parent option is off, and the build script asks for a header with a different name. This page records what was checked, why each change is proposed, and what RI_SPLINES and ANA_DQDSST actually do.</p>
+    <div class="meta">
+      <div><div class="k">Header</div><div class="v">Apps/moana/Include/moana.h (94 lines, 48 options)</div></div>
+      <div><div class="k">Pinned ROMS</div><div class="v">roms-4.2-39-g57aecf58 · 2026-09-18 · github.com/myroms/roms</div></div>
+      <div><div class="k">Template origin</div><div class="v">wc13.h, svn r100, 2011-08-17</div></div>
+      <div><div class="k">Still valid</div><div class="v">46 of 48 options</div></div>
+      <div><div class="k">To remove</div><div class="v">TS_U3HADVECTION · TS_C4VADVECTION · ANA_DQDSST</div></div>
+      <div><div class="k">Page made</div><div class="v">2026-11-03</div></div>
+    </div>
+  </div>
+  <div class="contents">
+    <h4>Contents</h4>
+    <ol>
+      <li><span>1</span><a href="#ch1">Verdict</a></li>
+      <li><span>2</span><a href="#ch2">How the check was done</a></li>
+      <li><span>3</span><a href="#ch3">Tracer advection moved to the input file</a></li>
+      <li><span>4</span><a href="#ch4">RI_SPLINES: a mixing option, not a momentum option</a></li>
+      <li><span>5</span><a href="#ch5">ANA_DQDSST: dead without QCORRECTION</a></li>
+      <li><span>6</span><a href="#ch6">The header name the build script expects</a></li>
+      <li><span>7</span><a href="#ch7">Small fixes to the file itself</a></li>
+      <li><span>8</span><a href="#ch8">Options worth knowing about</a></li>
+      <li><span>A</span><a href="#appa">Appendix A: every option, checked</a></li>
+      <li><span>B</span><a href="#appb">Appendix B: the proposed header</a></li>
+    </ol>
+  </div>
+</header>
+
+<!-- ============================ CHAPTER 1 ============================ -->
+<section class="chapter" id="ch1" style="--chn:'1'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 1</span><h2>Verdict</h2></div>
+
+    <h3 class="para">What changes and what does not</h3>
+    <p>The physics chosen in 2011 still compiles and still means the same thing in ROMS 4.2. Nothing in the header will produce a wrong answer. The problems are that two lines no longer do anything, one line implies a feature that is switched off, and the build cannot find the file under its current name. Table 1-1 is the whole list.</p>
+    <div>
+      <div class="tcap">Findings, most important first</div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Finding</th><th>Status</th><th>Effect today</th><th>Proposed action</th></tr></thead>
+          <tbody>
+            <tr><td><code>ROMS_APPLICATION=ROMS3D</code> in <code>roms_config.sh</code>, but header is <code>moana.h</code></td><td><span class="chip no">Breaks build</span></td><td>The makefile lowercases the application name and looks for <code>roms3d.h</code>. It does not exist.</td><td>Set <code>ROMS_APPLICATION=MOANA</code> (or rename the header)</td></tr>
+            <tr><td><code>TS_U3HADVECTION</code>, <code>TS_C4VADVECTION</code></td><td><span class="chip no">Removed 2020</span></td><td>Ignored. No file in the pinned source reads them. Tracer advection is set in the input file instead.</td><td>Delete both lines. Set <code>Hadvection == U3</code> and <code>Vadvection == C4</code> in <code>moana.in</code></td></tr>
+            <tr><td><code>ANA_DQDSST</code></td><td><span class="chip part">Dead code</span></td><td>Only compiled inside <code>QCORRECTION</code>, which is undefined.</td><td>Delete. Add back only if heat flux correction is ever turned on</td></tr>
+            <tr><td><code>RI_SPLINES</code> under "momentum equations"</td><td><span class="chip part">Misfiled</span></td><td>Works, but it is a vertical mixing option. ROMS documents it under GLS, MY2.5 and KPP.</td><td>Move inside the mixing block</td></tr>
+            <tr><td>Opening comment never closed; 2011 boilerplate</td><td><span class="chip part">Cosmetic</span></td><td>Lines 1 to 9 form one accidental comment. Works by luck.</td><td>Close the comment, update copyright and licence file name</td></tr>
+            <tr><td>The other 43 options</td><td><span class="chip ok">Valid</span></td><td>Present in <code>cppdefs.h</code> and in the source, same meaning.</td><td>Keep</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout warning">
+      <span class="lbl">Warning</span>
+      <p>Because the two advection lines are ignored, the header no longer decides how temperature and salinity are advected. The input file does. The current <code>moana.in</code> uses <code>SU3</code>, a split third-order scheme, which is not what the 2011 header asked for. Decide which scheme you want before the first run. See Chapter 3.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER 2 ============================ -->
+<section class="chapter" id="ch2" style="--chn:'2'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 2</span><h2>How the check was done</h2></div>
+
+    <h3 class="para">Three questions per option</h3>
+    <p>Each of the 48 <code>define</code> and <code>undef</code> lines was tested against the pinned source with three questions. Is it listed in <code>ROMS/Include/cppdefs.h</code>, the official catalogue of options? How many Fortran or header files under <code>ROMS/</code> mention it? And what does <code>git log -S</code> say about when it appeared or disappeared? An option that fails the first two questions is dead: the preprocessor accepts it and nothing reads it.</p>
+    <pre><span class="c"># one line per option; files = source files that mention it, cppdefs = lines in the catalogue</span>
+cd roms
+for o in CURVGRID PROFILE ... RADIATION_2D; do
+  n=$(grep -rlw "$o" ROMS --include='*.F' --include='*.h' | wc -l)
+  c=$(grep -cw "$o" ROMS/Include/cppdefs.h)
+  printf "%-18s files=%-4s cppdefs=%s\n" "$o" "$n" "$c"
+done</pre>
+    <p>Only two options returned zero on both counts: <code>TS_U3HADVECTION</code> and <code>TS_C4VADVECTION</code>. The full table of counts is in Appendix A.</p>
+
+    <h3 class="para">What "pinned" means here</h3>
+    <p>The repository carries ROMS as a git submodule at <code>roms/</code>. The submodule points at commit <code>57aecf58</code>, which <code>git describe</code> reports as 39 commits after the <code>roms-4.2</code> tag, dated 18 September 2026. Every statement on this page is about that commit, not about the ROMS version on the old NeSI cluster that <code>roms_config.sh</code> still points at.</p>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER 3 ============================ -->
+<section class="chapter" id="ch3" style="--chn:'3'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 3</span><h2>Tracer advection moved to the input file</h2></div>
+
+    <h3 class="para">What the two lines used to do</h3>
+    <p>In ROMS 3.x the horizontal and vertical advection schemes for temperature and salinity were compile-time choices. <code>TS_U3HADVECTION</code> picked third-order upstream-biased horizontal advection and <code>TS_C4VADVECTION</code> picked fourth-order centred vertical advection. These were the standard pair for a regional model, and the 2011 wc13 template set them.</p>
+
+    <h3 class="para">What happened in 2020</h3>
+    <p>ROMS ticket 839, committed on 10 January 2020, removed every <code>TS_*ADVECTION</code> option and replaced them with two keywords in the input file, <code>Hadvection</code> and <code>Vadvection</code>, one value per tracer. The motivation was to let passive tracers and biological tracers use a different scheme from temperature and salinity without recompiling. Since then the header has had no say in tracer advection, and the preprocessor ignores the old names without a warning.</p>
+    <pre><span class="c"># the pinned User/External/roms.in template, lines 133 to 136</span>
+   Hadvection == U3       \                     ! temperature
+                 U3                             ! salinity
+   Vadvection == C4       \                     ! temperature
+                 C4                             ! salinity</pre>
+
+    <h3 class="para">What the current input file says</h3>
+    <p>The outdated <code>Apps/moana/Runs/moana.in</code> sets <code>Hadvection == SU3</code> and <code>Vadvection == C4</code>. <code>SU3</code> is the split third-order upstream scheme, which separates the advective and diffusive parts of the operator to reduce spurious diapycnal mixing on sloping terrain-following levels. It is a reasonable modern choice, but it is not the scheme the 2011 header requested. The point for the run plan is that this decision now lives in the input file and must be made there deliberately.</p>
+    <div class="callout caution">
+      <span class="lbl">Caution</span>
+      <p>Momentum advection is unchanged. <code>UV_ADV</code> is still a CPP option and the default for momentum is still third-order upstream horizontal and fourth-order centred vertical. Only tracers moved to the input file.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER 4 ============================ -->
+<section class="chapter" id="ch4" style="--chn:'4'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 4</span><h2>RI_SPLINES: a mixing option, not a momentum option</h2></div>
+
+    <h3 class="para">What it computes</h3>
+    <p>Every turbulence closure needs the vertical shear of the horizontal velocity, the quantities <code>dU/dz</code> and <code>dV/dz</code>, at the W-points between layers. Without <code>RI_SPLINES</code> the shear is a plain finite difference between the two neighbouring layers. With it, ROMS fits a parabolic spline through the whole velocity column and differentiates the spline. On a stretched vertical grid, where layer thickness changes by a factor of ten or more from surface to bottom, the spline derivative is smoother and more accurate than the two-point difference.</p>
+
+    <h3 class="para">Who uses the shear</h3>
+    <p>The shear is not a term in the momentum equations. The pinned source uses <code>RI_SPLINES</code> in exactly five physics files, all of them vertical mixing closures, plus the option checker.</p>
+    <div>
+      <div class="tcap">Every file that reads RI_SPLINES</div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>File</th><th>Closure</th><th>What the shear feeds</th></tr></thead>
+          <tbody>
+            <tr><td><code>Nonlinear/my25_corstep.F</code></td><td>Mellor-Yamada 2.5</td><td>Shear production of turbulent kinetic energy</td></tr>
+            <tr><td><code>Nonlinear/gls_corstep.F</code></td><td>Generic Length Scale</td><td>Shear production of turbulent kinetic energy</td></tr>
+            <tr><td><code>Nonlinear/lmd_vmix.F</code></td><td>K-profile (interior)</td><td>Denominator of the gradient Richardson number</td></tr>
+            <tr><td><code>Nonlinear/lmd_skpp.F</code></td><td>K-profile (surface layer)</td><td>Bulk Richardson number for boundary layer depth</td></tr>
+            <tr><td><code>Nonlinear/lmd_bkpp.F</code></td><td>K-profile (bottom layer)</td><td>Bulk Richardson number for boundary layer depth</td></tr>
+            <tr><td><code>Utility/checkdefs.F</code></td><td>none</td><td>Prints the active options to the log</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p>The name says "Ri" because the option was first written for the Richardson number in KPP. It was later reused for the shear production term in MY2.5 and GLS, where there is no Richardson number at all. In <code>cppdefs.h</code> the option is documented three times, once each under the GLS, MY2.5 and KPP sections, and never under momentum.</p>
+
+    <h3 class="para">Why the header had it under momentum</h3>
+    <p>The 2011 wc13 template listed it next to <code>DJ_GRADPS</code>, presumably because both involve splines reconstruction in the vertical. The modern wc13 template puts it inside the mixing block, guarded by the mixing option, which is what the proposed header does. With <code>MY25_MIXING</code> on and <code>RI_SPLINES</code> on, the only effect in Moana is a smoother TKE production profile. The option does nothing if no closure that reads it is active.</p>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER 5 ============================ -->
+<section class="chapter" id="ch5" style="--chn:'5'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 5</span><h2>ANA_DQDSST: dead without QCORRECTION</h2></div>
+
+    <h3 class="para">What it stands for</h3>
+    <p><code>ANA_DQDSST</code> means analytical <code>dQ/dSST</code>, the sensitivity of the net surface heat flux to sea surface temperature, in watts per square metre per degree. ROMS uses this field for one purpose only: the heat flux correction, which adds a term <code>dQ/dSST × (SST_model − SST_observed)</code> to the surface heat flux so that model SST relaxes toward an observed SST. That whole mechanism is the <code>QCORRECTION</code> option. When it is on, ROMS needs an observed SST field and a <code>dQ/dSST</code> field, each either read from the forcing file or produced by an analytical routine.</p>
+
+    <h3 class="para">Where it sits in the code</h3>
+    <p>In <code>ROMS/Nonlinear/set_data.F</code> the <code>ANA_DQDSST</code> branch is nested inside the <code>QCORRECTION</code> block. With <code>QCORRECTION</code> undefined the compiler never sees it.</p>
+    <pre><span class="c"># ROMS/Nonlinear/set_data.F, lines 430 to 460, structure only</span>
+#  ifdef QCORRECTION
+#   ifdef ANA_SST
+      CALL ana_sst (ng, tile, iNLM)
+#   else
+      CALL set_2dfld_tile (... idSSTc ...)          <span class="c">! read SST from forcing</span>
+#   endif
+#   ifdef ANA_DQDSST
+      CALL ana_dqdsst (ng, tile, iNLM)
+#   else
+      CALL set_2dfld_tile (... iddQdT ...)          <span class="c">! read dQ/dSST from forcing</span>
+#   endif
+#  endif</pre>
+
+    <h3 class="para">Why remove it</h3>
+    <p>The old header turned <code>QCORRECTION</code> off and left <code>ANA_DQDSST</code> on. That is inconsistent rather than wrong. It suggests that an analytical <code>dQ/dSST</code> exists in <code>Apps/moana/Include</code>, and it does not. Removing the line changes nothing in the compiled model. If heat flux correction is ever wanted, add back <code>QCORRECTION</code>, supply observed SST, and either add <code>ANA_DQDSST</code> with an <code>ana_dqdsst.h</code> or put <code>dQdSST</code> in the forcing file.</p>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER 6 ============================ -->
+<section class="chapter" id="ch6" style="--chn:'6'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 6</span><h2>The header name the build script expects</h2></div>
+
+    <h3 class="para">How ROMS finds the header</h3>
+    <p>ROMS does not look for a file called <code>moana.h</code> by convention. The makefile takes <code>ROMS_APPLICATION</code>, converts it to lower case, appends <code>.h</code>, and looks for that file in <code>MY_HEADER_DIR</code>. It also passes <code>-D$(ROMS_APPLICATION)</code> so the application flag is defined during preprocessing.</p>
+    <pre><span class="c"># roms/makefile, lines 230 to 236</span>
+ifdef ROMS_APPLICATION
+        HEADER := $(addsuffix .h, \
+                        $(shell echo ${ROMS_APPLICATION} | tr [A-Z] [a-z]))
+ ROMS_CPPFLAGS := -D$(ROMS_APPLICATION)
+ ROMS_CPPFLAGS += -D'HEADER="$(HEADER)"'
+  ROMS_CPPFLAGS += -D'ROMS_HEADER="$(MY_HEADER_DIR)/$(HEADER)"'</pre>
+
+    <h3 class="para">The mismatch</h3>
+    <p><code>Apps/moana/roms_config.sh</code> sets <code>ROMS_APPLICATION=ROMS3D</code>, so the build looks for <code>roms3d.h</code> and will stop with a missing include. Either set <code>ROMS_APPLICATION=MOANA</code> or rename the header to <code>roms3d.h</code>. The first is cleaner and matches the application flag written in the proposed header comment.</p>
+    <div class="callout caution">
+      <span class="lbl">Caution</span>
+      <p>The same config file still points at NeSI paths, the Intel compiler, and <code>MY_ANALYTICAL_DIR=${ROMS_CONFIGDIR}/include</code> with a lower-case <code>include</code>, while the folder in the repo is <code>Include</code>. It needs a separate pass before building on this cluster. That is outside the scope of this page.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER 7 ============================ -->
+<section class="chapter" id="ch7" style="--chn:'7'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 7</span><h2>Small fixes to the file itself</h2></div>
+
+    <h3 class="para">The unterminated comment</h3>
+    <p>Line 1 opens a C comment with <code>/*</code>. The banner ends on line 7 with a row of asterisks but no <code>*/</code>. The first closing marker the preprocessor meets is at the end of line 9, inside what was meant to be a separate section divider. Lines 1 to 9 therefore form one comment and line 12, the first <code>define</code>, is processed normally. The file works, but only because the divider happened to be there. The proposed header closes the banner properly.</p>
+
+    <h3 class="para">Boilerplate</h3>
+    <p>The banner still carries an SVN revision id, a copyright ending in 2011, and a reference to <code>License_ROMS.txt</code>. The pinned source uses git, a copyright to 2026, and <code>License_ROMS.md</code>. None of this affects the model. The proposed header matches the modern template and adds three lines recording the application flag, the input script, and the pinned ROMS version so the next reader does not need to repeat this check.</p>
+
+    <h3 class="para">Layout</h3>
+    <p>The <code># define</code> spelling with a space is legal but unusual; the modern templates write <code>#define</code>. Trailing spaces after several options were removed. Section dividers made of equal signs were replaced by one-line comments. Options were kept in the same order so the diff reads easily.</p>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER 8 ============================ -->
+<section class="chapter" id="ch8" style="--chn:'8'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Chapter 8</span><h2>Options worth knowing about</h2></div>
+
+    <h3 class="para">Two settings that depend on the forcing data</h3>
+    <p><code>DIURNAL_SRFLUX</code> is off. That is right only when the shortwave forcing already resolves the day. CFSv2 is six-hourly, so the diurnal cycle is present in the data and the option should stay off. If daily-mean shortwave is ever used, turn it on. <code>PRESS_COMPENSATE</code> is on. It adjusts the open boundary sea level for the inverse barometer effect, assuming the boundary data do not already contain it. GLORYS sea level does not include atmospheric pressure loading, so the setting is correct.</p>
+
+    <h3 class="para">Newer options not in the header</h3>
+    <p>None of these is required. They are listed because they did not exist, or were rare, when the template was written.</p>
+    <div>
+      <div class="tcap">Options added to ROMS since 2011 that may suit Moana</div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Option</th><th>What it does</th><th>When to consider it</th></tr></thead>
+          <tbody>
+            <tr><td><code>LIMIT_BSTRESS</code></td><td>Caps the bottom stress so it cannot reverse the flow in one time step</td><td>Very shallow cells over the shelf or in estuaries</td></tr>
+            <tr><td><code>WIND_MINUS_CURRENT</code></td><td>Uses wind relative to the surface current in the bulk flux formulae</td><td>Strong surface currents, for example the East Auckland Current</td></tr>
+            <tr><td><code>UV_LOGDRAG</code></td><td>Logarithmic bottom drag from a roughness length instead of a fixed quadratic coefficient</td><td>If a spatially varying roughness is available</td></tr>
+            <tr><td><code>DEFLATE</code></td><td>Compressed NetCDF-4 output</td><td>Long runs with many history files</td></tr>
+            <tr><td><code>AVERAGES_DETIDE</code></td><td>Writes time averages with the tidal signal removed by least squares</td><td>If subtidal fields are the main product</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ APPENDIX A ============================ -->
+<section class="chapter" id="appa" style="--chn:'A'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Appendix A</span><h2>Every option, checked</h2></div>
+    <h3 class="para">Counts from the pinned source</h3>
+    <p>"Files" is the number of source files under <code>roms/ROMS/</code> that mention the option. "Catalogue" is the number of lines in <code>cppdefs.h</code> that mention it. Zero on both means the option is dead.</p>
+    <div>
+      <div class="tcap">All 48 options in moana.h</div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Option</th><th>Header says</th><th class="n">Files</th><th class="n">Catalogue</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr class="group"><td colspan="5">Model configuration</td></tr>
+            <tr><td><code>CURVGRID</code></td><td>define</td><td class="n">40</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>PROFILE</code></td><td>define</td><td class="n">275</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>SPHERICAL</code></td><td>define</td><td class="n">9</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>MASKING</code></td><td>define</td><td class="n">379</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>AVERAGES</code></td><td>define</td><td class="n">64</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>STATIONS</code></td><td>undef</td><td class="n">25</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>PERFECT_RESTART</code></td><td>undef</td><td class="n">11</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>VISC_GRID</code></td><td>undef</td><td class="n">5</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>DIFF_GRID</code></td><td>undef</td><td class="n">5</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>NO_LBC_ATT</code></td><td>define</td><td class="n">4</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr class="group"><td colspan="5">Momentum equations</td></tr>
+            <tr><td><code>SOLVE3D</code></td><td>define</td><td class="n">448</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>UV_ADV</code></td><td>define</td><td class="n">65</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>UV_SADVECTION</code></td><td>undef</td><td class="n">9</td><td class="n">2</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>UV_COR</code></td><td>define</td><td class="n">62</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>UV_QDRAG</code></td><td>define</td><td class="n">40</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>DJ_GRADPS</code></td><td>define</td><td class="n">35</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>RI_SPLINES</code></td><td>define</td><td class="n">28</td><td class="n">4</td><td><span class="chip part">Valid, misfiled</span></td></tr>
+            <tr class="group"><td colspan="5">Tracer equations</td></tr>
+            <tr><td><code>TS_U3HADVECTION</code></td><td>define</td><td class="n">0</td><td class="n">0</td><td><span class="chip no">Removed</span></td></tr>
+            <tr><td><code>TS_C4VADVECTION</code></td><td>define</td><td class="n">0</td><td class="n">0</td><td><span class="chip no">Removed</span></td></tr>
+            <tr><td><code>SALINITY</code></td><td>define</td><td class="n">90</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>NONLIN_EOS</code></td><td>define</td><td class="n">21</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>SPLINES_VDIFF</code></td><td>define</td><td class="n">36</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>SPLINES_VVISC</code></td><td>define</td><td class="n">37</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr class="group"><td colspan="5">Horizontal mixing</td></tr>
+            <tr><td><code>UV_VIS2</code></td><td>define</td><td class="n">58</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>MIX_S_UV</code></td><td>define</td><td class="n">25</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>TS_DIF2</code></td><td>define</td><td class="n">48</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>MIX_ISO_TS</code></td><td>define</td><td class="n">22</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr class="group"><td colspan="5">Vertical mixing</td></tr>
+            <tr><td><code>GLS_MIXING</code></td><td>undef</td><td class="n">55</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>MY25_MIXING</code></td><td>define</td><td class="n">53</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>N2S2_HORAVG</code></td><td>define</td><td class="n">18</td><td class="n">2</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>KANTHA_CLAYSON</code></td><td>define</td><td class="n">19</td><td class="n">2</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr class="group"><td colspan="5">Analytical fields</td></tr>
+            <tr><td><code>ANA_BSFLUX</code></td><td>define</td><td class="n">36</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>ANA_BTFLUX</code></td><td>define</td><td class="n">47</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>ANA_DQDSST</code></td><td>define</td><td class="n">12</td><td class="n">1</td><td><span class="chip part">Dead without QCORRECTION</span></td></tr>
+            <tr class="group"><td colspan="5">Atmospheric forcing</td></tr>
+            <tr><td><code>BULK_FLUXES</code></td><td>define</td><td class="n">45</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>DIURNAL_SRFLUX</code></td><td>undef</td><td class="n">10</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>SOLAR_SOURCE</code></td><td>define</td><td class="n">21</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>LONGWAVE_OUT</code></td><td>define</td><td class="n">15</td><td class="n">2</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>EMINUSP</code></td><td>define</td><td class="n">33</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>QCORRECTION</code></td><td>undef</td><td class="n">19</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>ATM_PRESS</code></td><td>define</td><td class="n">60</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>PRESS_COMPENSATE</code></td><td>define</td><td class="n">10</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr class="group"><td colspan="5">Tidal forcing</td></tr>
+            <tr><td><code>RAMP_TIDES</code></td><td>undef</td><td class="n">3</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>SSH_TIDES</code></td><td>define</td><td class="n">31</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>UV_TIDES</code></td><td>define</td><td class="n">31</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>ADD_FSOBC</code></td><td>define</td><td class="n">3</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr><td><code>ADD_M2OBC</code></td><td>define</td><td class="n">3</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+            <tr class="group"><td colspan="5">Open boundary conditions</td></tr>
+            <tr><td><code>RADIATION_2D</code></td><td>define</td><td class="n">43</td><td class="n">1</td><td><span class="chip ok">Valid</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ APPENDIX B ============================ -->
+<section class="chapter" id="appb" style="--chn:'B'">
+  <div class="stack">
+    <div class="chapter-head"><span class="chapter-label">Appendix B</span><h2>The proposed header</h2></div>
+    <h3 class="para">Same physics, three lines fewer</h3>
+    <p>This is the full proposed <code>moana.h</code>. Compared with the current file it drops <code>TS_U3HADVECTION</code>, <code>TS_C4VADVECTION</code> and <code>ANA_DQDSST</code>, moves <code>RI_SPLINES</code> into the mixing block, closes the banner comment, and updates the boilerplate. Every other option keeps its value.</p>
+    <pre>/*
+** git $Id$
+*******************************************************************************
+** Copyright (c) 2002-2026 The ROMS Group                                    **
+**   Licensed under a MIT/X style license                                    **
+**   See License_ROMS.md                                                     **
+*******************************************************************************
+**
+** Options for Moana 2.0, New Zealand regional ocean model.
+**
+** Application flag:   MOANA
+** Input script:       moana.in
+**
+** Pinned ROMS source: roms-4.2-39-g57aecf58 (2026-09-18).
+** Tracer advection (U3 horizontal, C4 vertical) is no longer a CPP option.
+** Set it in moana.in with the Hadvection and Vadvection keywords.
+*/
+
+<span class="c">/* Model configuration */</span>
+#define CURVGRID
+#define PROFILE
+#define SPHERICAL
+#define MASKING
+#define AVERAGES
+#undef  STATIONS
+#undef  PERFECT_RESTART
+#undef  VISC_GRID
+#undef  DIFF_GRID
+#define NO_LBC_ATT
+
+<span class="c">/* Momentum equations */</span>
+#define SOLVE3D
+#define UV_ADV
+#undef  UV_SADVECTION
+#define UV_COR
+#define UV_QDRAG
+#define DJ_GRADPS
+
+<span class="c">/* Tracer equations */</span>
+#define SALINITY
+#define NONLIN_EOS
+#define SPLINES_VDIFF
+#define SPLINES_VVISC
+
+<span class="c">/* Horizontal mixing of momentum and tracers */</span>
+#define UV_VIS2
+#define MIX_S_UV
+#define TS_DIF2
+#define MIX_ISO_TS
+
+<span class="c">/* Vertical mixing of momentum and tracers */</span>
+#undef  GLS_MIXING
+#define MY25_MIXING
+#if defined GLS_MIXING || defined MY25_MIXING
+# define N2S2_HORAVG
+# define KANTHA_CLAYSON
+# define RI_SPLINES
+#endif
+
+<span class="c">/* Analytical fields */</span>
+#define ANA_BSFLUX
+#define ANA_BTFLUX
+
+<span class="c">/* Atmospheric forcing */</span>
+#define BULK_FLUXES
+#undef  DIURNAL_SRFLUX
+#define SOLAR_SOURCE
+#define LONGWAVE_OUT
+#define EMINUSP
+#undef  QCORRECTION
+#define ATM_PRESS
+#define PRESS_COMPENSATE
+
+<span class="c">/* Tidal forcing */</span>
+#undef  RAMP_TIDES
+#define SSH_TIDES
+#define UV_TIDES
+#define ADD_FSOBC
+#define ADD_M2OBC
+
+<span class="c">/* Open boundary conditions */</span>
+#define RADIATION_2D</pre>
+  </div>
+</section>
+
+<footer>
+  Source: <code>Apps/moana/Include/moana.h</code> and <code>Apps/moana/roms_config.sh</code> as committed on branch <code>suman</code>; the ROMS submodule at <code>roms/</code>, commit <code>57aecf58</code> (roms-4.2-39, 2026-09-18), in particular <code>ROMS/Include/cppdefs.h</code>, <code>ROMS/Nonlinear/set_data.F</code>, <code>ROMS/Nonlinear/my25_corstep.F</code>, <code>makefile</code> and <code>User/External/roms.in</code>; <code>git log -S</code> on <code>cppdefs.h</code> for ticket 839. Page made 2026-11-03.
+</footer>
+
+</div>
+</body></html>

@@ -67,12 +67,12 @@
 
 ! C-preprocessing Flag.
 
-    MyAppCPP = ROMS3D
+    MyAppCPP = MOANA
 
 ! Input variable information file name.  This file needs to be processed
 ! first so all information arrays can be initialized properly.
 
-     VARNAME = ./varinfo.dat
+     VARNAME = varinfo.yaml
 
 ! Number of nested grids.
 
@@ -105,8 +105,8 @@ GridsInLayer =  1
 ! shared-memory configurations used to determine tile horizontal range
 ! indices (Istr,Iend) and (Jstr,Jend), [1:Ngrids].
 
-      NtileI == 10                               ! I-direction partition
-      NtileJ == 10                               ! J-direction partition
+      NtileI == 8                                ! I-direction partition
+      NtileJ == 8                                ! J-direction partition
 
 ! Set horizontal and vertical advection schemes for active and inert
 ! tracers. A different advection scheme is allowed for each tracer.
@@ -221,7 +221,7 @@ ad_VolCons(north) ==  F                            ! northern boundary
 
 ! Time-Stepping parameters.
 
-      NTIMES ==26784
+      NTIMES == 3456            ! 4 days at DT = 100 s
           DT == 100.0d0
      NDTFAST == 44
 
@@ -250,7 +250,7 @@ ad_VolCons(north) ==  F                            ! northern boundary
 
 ! Input/Output parameters.
 
-       NRREC ==2
+       NRREC == 0
    LcycleRST == T
         NRST == 864
         NSTA == 10
@@ -430,7 +430,7 @@ LtracerSponge == F F                            ! temperature, salinity, inert
 ! origin for tidal forcing, and model reference time for output
 ! NetCDF units attribute.
 
-      DSTART =199302
+      DSTART =  0.0d0                      ! days since TIME_REF
   TIDE_START =  0.0d0                      ! days
     TIME_REF =  20260101.0d0                     ! yyyymmdd.dd
 
@@ -464,21 +464,21 @@ LtracerSponge == F F                            ! temperature, salinity, inert
 ! point Sources/Sinks (like river runoff transport) and mass point
 ! Sources/Sinks (like volume vertical influx), [1:Ngrids].
 
-      LuvSrc == T                          ! horizontal momentum transport
+      LuvSrc == F                          ! horizontal momentum transport
        LwSrc == F                          ! volume vertical influx
 
 ! Logical switches (TRUE/FALSE) to activate tracers point Sources/Sinks
 ! (like river runoff) and to specify which tracer variables to consider:
 ! [1:NAT+NPT,Ngrids].  See glossary below for details.
 
-  LtracerSrc == T T                        ! temperature, salinity, inert
+  LtracerSrc == F F                        ! temperature, salinity, inert
 
 ! Logical switches (TRUE/FALSE) to read and process climatology fields.
 ! See glossary below for details.
 
      LsshCLM == F                          ! sea-surface height
       Lm2CLM == F                          ! 2D momentum
-      Lm3CLM == T                          ! 3D momentum
+      Lm3CLM == F                          ! 3D momentum
 
   LtracerCLM == T T                        ! temperature, salinity, inert
 
@@ -488,7 +488,7 @@ LtracerSponge == F F                            ! temperature, salinity, inert
 ! that are needed for nudging. See glossary below for details.
 
  LnudgeM2CLM == F                          ! 2D momentum
- LnudgeM3CLM == T                          ! 3D momentum
+ LnudgeM3CLM == F                          ! 3D momentum
 
   LnudgeTCLM == T T                        ! temperature, salinity, inert
 
@@ -906,16 +906,33 @@ Dout(iTvdif) == T T     ! temp_vdiff, ...    vertical diffusion
   NC_DEFLATE =  1                 ! if non-zero, turn on deflate filter
    NC_DLEVEL =  1                 ! deflate level [0-9]
 
+! Input/output library to use (keywords added for ROMS 4.2; without them
+! io_type = 0 and GET_GRID stops with "Illegal input file type"):
+!
+!   [1] Standard NetCDF-3 or NetCDF-4 library
+!   [2] Serial or Parallel I/O with Parallel-IO (PIO) library (MPI only)
+
+     INP_LIB =  1
+     OUT_LIB =  1
+
+! PIO library method, only used when INP_LIB or OUT_LIB is 2.
+
+  PIO_METHOD =  2
+
+! Field extraction by decimation or interpolation (0 = none).
+
+ ExtractFlag == 0
+
 ! Input NetCDF file names, [1:Ngrids].
 
-     GRDNAME == /nesi/project/mocean02574/NZB5/static/nz5km_grd_N50.nc
-     ININAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_rst_202011.nc
+     GRDNAME == /projects/f_omg_1/moa/moana/grid/moana_grid_N50.nc
+     ININAME == /projects/f_omg_1/moa/moana/oceanum_input/initial_cond/roms_ready/ic_2026-01-01.nc
 !     ININAME == ./nz5km_clim.nc
-     ITLNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_itl_199302.nc
-     IRPNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_irp_199302.nc
-     IADNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_iad_199302.nc
-     FWDNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_fwd_199302.nc
-     ADSNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_ads_199302.nc
+     ITLNAME == moana_itl.nc
+     IRPNAME == moana_irp.nc
+     IADNAME == moana_iad.nc
+     FWDNAME == moana_fwd.nc
+     ADSNAME == moana_ads.nc
 
 ! Input adjoint forcing NetCDF filenames for computing observations
 ! impacts during the analysis-forecast cycle. If the forecast error
@@ -950,9 +967,12 @@ Dout(iTvdif) == T T     ! temp_vdiff, ...    vertical diffusion
 ! a single line per entry with a continuation (\) or a vertical bar (|)
 ! symbol after each entry, except the last one.
 
-    NBCFILES == 1                          ! number of boundary files
+    NBCFILES == 4                          ! number of boundary files
 
-     BRYNAME == nz5km_N50_bnd.nc
+     BRYNAME == /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_jan26/bry_zeta.nc \
+                /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_jan26/bry_uv.nc \
+                /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_jan26/bry_temp.nc \
+                /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_jan26/bry_salt.nc
 
 ! Input climatology file names. The USER has the option to separate the
 ! climatology variables into individual NetCDF files (NCLMFILES > 1),
@@ -962,21 +982,22 @@ Dout(iTvdif) == T T     ! temp_vdiff, ...    vertical diffusion
 ! continuation (\) or a vertical bar (|) symbol after each entry, except
 ! the last one.
 
-   NCLMFILES == 1                          ! number of climatology files
+   NCLMFILES == 2                          ! number of climatology files
 
-     CLMNAME == nz5km_N50_clim.nc
+     CLMNAME == /projects/f_omg_1/moa/moana/oceanum_input/climatology/roms_ready/clm_temp_2025-12-31_2026-02-02.nc \
+                /projects/f_omg_1/moa/moana/oceanum_input/climatology/roms_ready/clm_salt_2025-12-31_2026-02-02.nc
 
 ! Input climatology nudging coefficients file name.
 
-     NUDNAME == /nesi/project/mocean02574/static/nz5km_nudg_N50.nc
+     NUDNAME == /projects/f_omg_1/moa/moana/nudging_file/nz5km_nudgcoef_200km_1day.nc
 
 ! Input Sources/Sinks forcing (like river runoff) file name.
 
-     SSFNAME == nz5km_N50_rivers.nc
+     SSFNAME == moana_rivers.nc              ! not read: LuvSrc and LtracerSrc are F
 
 ! Input tidal forcing file name.
 
-    TIDENAME == /nesi/project/mocean02574/NZB5/static/nz5km-tide.nc
+    TIDENAME == /projects/f_omg_1/moa/moana/oceanum_input/tide_forcing/moana_tides.nc
 
 ! Input forcing NetCDF file name(s).
 !
@@ -998,23 +1019,23 @@ Dout(iTvdif) == T T     ! temp_vdiff, ...    vertical diffusion
 
      NFFILES == 1                          ! number of unique forcing files
 
-     FRCNAME == nz5km_N50_meteo.nc
+     FRCNAME == /projects/f_omg_1/moa/moana/oceanum_input/atm_forcing/moana_frc_ifs_2025-12-31_91D.nc
 
 ! Output NetCDF file names, [1:Ngrids].
 
-     DAINAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_dai_199302.nc
-     GSTNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_gst_199302.nc
-     RSTNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_rst_202012.nc
-     HISNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_his_202012.nc
-     QCKNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_qck_199302.nc
-     TLMNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_tlm_199302.nc
-     TLFNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_tlf_199302.nc
-     ADJNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_adj_199302.nc
-     AVGNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_avg_202012.nc
-     HARNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_har_199302.nc
-     DIANAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_dia_199302.nc
-     STANAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_sta_199302.nc
-     FLTNAME == /nesi/nobackup/mocean02574/NZB_31/nz5km_flt_199302.nc
+     DAINAME == moana_dai.nc
+     GSTNAME == moana_gst.nc
+     RSTNAME == moana_rst.nc
+     HISNAME == moana_his.nc
+     QCKNAME == moana_qck.nc
+     TLMNAME == moana_tlm.nc
+     TLFNAME == moana_tlf.nc
+     ADJNAME == moana_adj.nc
+     AVGNAME == moana_avg.nc
+     HARNAME == moana_har.nc
+     DIANAME == moana_dia.nc
+     STANAME == moana_sta.nc
+     FLTNAME == moana_flt.nc
 
 ! Input ASCII parameter filenames.
 
