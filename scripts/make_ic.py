@@ -2,7 +2,10 @@
 This script is to interpolate raw cmems initial condition file on roms grid
 With one condition that the roms grid should not be rotated with respect to the lon/lat lines.
 
-    python scripts/make_ic.py temp        # one of u, v, temp, salt (default salt)
+    python scripts/make_ic.py temp        # one of zeta, u, v, temp, salt (default salt)
+
+zeta is 2-D (zos has one level, the surface), so it skips the vertical step.
+scripts/merge_ic.py then joins the five files and adds ubar, vbar: the single ININAME file for ROMS.
 
 Also writes ic_zlevels_<var>_2026-01-01.nc next to the IC file: the field after the horizontal
 step only, still on the CMEMS levels, for scripts/plot_ic_vertical_check.py.
@@ -17,6 +20,7 @@ import matplotlib.pyplot as plt
 var = sys.argv[1] if len(sys.argv) > 1 else 'salt'   # ROMS variable to make: 'u', 'v', 'temp', 'salt'
 # ROMS variable: (CMEMS name, ROMS point type, long_name, units)
 VARS = {
+    "zeta": ("zos", "rho", "free-surface", "meter"),
     "u": ("uo", "u", "u-momentum component", "meter second-1"),
     "v": ("vo", "v", "v-momentum component", "meter second-1"),
     "temp": ("thetao", "rho", "potential temperature", "Celsius"),
@@ -24,7 +28,7 @@ VARS = {
 }
 VAR, pt, long_name, units = VARS[var]
 REF_TIME = "2026-01-01"                                      # TIME_REF in yaml suman: fix this later for yaml version
-grid_path = '/projects/f_omg_1/moa/moana/moana_grid_N50.nc'
+grid_path = '/projects/f_omg_1/moa/moana/grid/moana_grid_N50.nc'
 SRC = {'uo': 'uo_vo', 'vo': 'uo_vo'}.get(VAR, VAR)          # uo and vo are in one raw file
 source_file = f'/projects/f_omg_1/moa/moana/oceanum_input/initial_cond/ic_{SRC}_raw_2026-01-01.nc'
 target_file = f'/projects/f_omg_1/moa/moana/oceanum_input/initial_cond/roms_ready/ic_{var}_2026-01-01.nc'
@@ -63,6 +67,8 @@ assert float(abs(grid.angle).max()) < 1e-3, "grid is rotated: u must be rotated 
 # put a note on the top that this code should be updated in teh case where the grid is rotated
 
 cm = ds1[VAR].isel({TIME: 0}).load()
+if cm.sizes.get(DEPTH) == 1:                       # zos: surface only -> 2-D field
+    cm = cm.squeeze(DEPTH, drop=True)
 cm = cm.assign_coords({LON: cm[LON] % 360}).sortby(LON)
 t0 = cm[TIME].values
 print(dict(cm.sizes), "| NaN fraction:", round(float(cm.isnull().mean()), 3))
@@ -82,7 +88,8 @@ N_LATERAL = 10                                     # ~0.8 deg at 1/12 deg
 cm_f = flood_fill(cm, max_passes=N_LATERAL)
  
 # 3b. Anything still missing below the CMEMS seafloor: copy each column's deepest valid value downward
-cm_f = cm_f.bfill(DEPTH)          # axis is deep -> surface, so "backward" = toward the seafloor
+if DEPTH in cm_f.dims:
+    cm_f = cm_f.bfill(DEPTH)      # axis is deep -> surface, so "backward" = toward the seafloor
 cm_f = flood_fill(cm_f)
 
 
@@ -107,8 +114,8 @@ def vertical(cm_h, z):
 # 4. Horizontal: CMEMS -> ROMS u-points (bilinear), on every CMEMS depth level
 cm_h = horizontal(cm_f, lon, lat)              # (depth, eta_rho, xi_u)
 
-# 5. Vertical: CMEMS depth levels -> ROMS s-levels, column by column
-da = vertical(cm_h, z).transpose("s_rho", ...)
+# 5. Vertical: CMEMS depth levels -> ROMS s-levels, column by column (not for zeta)
+da = vertical(cm_h, z).transpose("s_rho", ...) if DEPTH in cm_h.dims else cm_h
 da.attrs = {"long_name": long_name, "units": units}   # not z's attributes
 
 da = da.where(mask ==1, 0)

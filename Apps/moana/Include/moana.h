@@ -1,10 +1,20 @@
 /*
-** svn $Id: wc13.h 100 2011-08-17 18:22:46Z arango $
+** git $Id$
 *******************************************************************************
-** Copyright (c) 2002-2011 The ROMS/TOMS Group                               **
+** Copyright (c) 2002-2026 The ROMS Group                                    **
 **   Licensed under a MIT/X style license                                    **
-**   See License_ROMS.txt                                                    **
+**   See License_ROMS.md                                                     **
 *******************************************************************************
+**
+** Options for Moana 2.0, New Zealand regional ocean model.
+**
+** Application flag: MOANA
+** Input script:     moana.in
+**
+** Pinned ROMS source: roms-4.2-39-g57aecf58 (2026-09-18).
+** Tracer advection (U3 horizontal, C4 vertical) is no longer a CPP option.
+** Set it in moana.in with the Hadvection and Vadvection keywords.
+*/
 
 /* =====================================================*/
 /* Options for model configuration                      */
@@ -19,25 +29,28 @@
 # undef VISC_GRID
 # undef DIFF_GRID
 # define NO_LBC_ATT
-/* ======================================================*/
+
+
+/* =====================================================*/
 /* Options associated with momentum equations            */
-/* ======================================================*/
+/* =====================================================*/
 # define SOLVE3D
 # define UV_ADV
 # undef UV_SADVECTION
 # define UV_COR
 # define UV_QDRAG
 # define DJ_GRADPS
-# define RI_SPLINES
-/* ======================================================*/
+
+
+/* =====================================================*/
 /* Options associated with tracers equations             */
-/* ======================================================*/ 
-# define TS_U3HADVECTION
-# define TS_C4VADVECTION
+/* =====================================================*/
 # define SALINITY
 # define NONLIN_EOS
 # define SPLINES_VDIFF
 # define SPLINES_VVISC
+
+
 /* ======================================================*/
 /* Horizontal mixing of momentum and tracers             */
 /* ======================================================*/
@@ -45,6 +58,8 @@
 # define MIX_S_UV
 # define TS_DIF2
 # define MIX_ISO_TS
+
+
 /* ======================================================*/
 /* Vertical mixing of momentum and tracers               */
 /* ======================================================*/
@@ -55,12 +70,16 @@
 # define N2S2_HORAVG
 # define KANTHA_CLAYSON
 #endif
+
+
 /* ======================================================*/
 /* Options for analytical fields configuration           */
 /* ======================================================*/
 # define ANA_BSFLUX
 # define ANA_BTFLUX
 # define ANA_DQDSST
+
+
 /* ======================================================*/
 /* Options for atmospheric forcing                       */
 /* ======================================================*/
@@ -72,6 +91,8 @@
 # undef QCORRECTION
 # define ATM_PRESS
 # define PRESS_COMPENSATE
+
+
 /* ======================================================*/
 /* Options for tidal forcing                             */
 /* ======================================================*/
@@ -80,6 +101,8 @@
 # define UV_TIDES
 # define ADD_FSOBC
 # define ADD_M2OBC
+
+
 /* ======================================================*/
 /* Options for open boundary conditions                  */
 /* ======================================================*/
