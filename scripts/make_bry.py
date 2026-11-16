@@ -41,12 +41,12 @@ from scipy.ndimage import convolve
 
 # %% 0. Settings
 GRID = "/projects/f_omg_1/moa/moana/grid/moana_grid_N50.nc"
-RAW = "/projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/raw_jan2026"
-OUT_DIR = "/projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_jan26"
+RAW = "/projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/raw_nov2026"
+OUT_DIR = "/projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_nov26"
 SIDES = ["south", "north", "west", "east"]         # drop any closed boundary
 VTRANSFORM = 2
 REF_TIME = "2026-01-01"                            # TIME_REF in ocean.in
-START = "2026-01-01"                               # first day of the run
+START = "2026-11-01"                               # first day of the run
 CHECK_TIME = None                                  # record written to bry_zlevels_*.nc; None: first record at or after START
 LON, LAT, DEPTH, TIME = "longitude", "latitude", "elevation", "time"
 RUNS = {                                           # abbreviation: (raw file name, {CMEMS name: (ROMS name, point type)})
@@ -62,7 +62,7 @@ OUT = f"{OUT_DIR}/bry_{ABBR}.nc"
 PAD = 1.0                                          # deg of strip kept either side of the boundary line
 N_LATERAL = 10                                     # same-depth fill reach, in CMEMS cells
 TBLOCK = 30                                        # time steps processed at once
-TIMES = slice("2025-12-31", "2026-02-01")          # records kept: the day before the run to the day after it
+TIMES = slice("2026-09-30", "2026-11-16")          # records kept: the day before the run to the day after it
 print(f"make_bry.py {ABBR}: {NAME} -> {OUT}")
 
 # %% 1. ROMS grid: boundary lines and their depths (xroms)

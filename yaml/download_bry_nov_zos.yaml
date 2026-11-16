@@ -1,0 +1,20 @@
+# Oct-Nov 2026 forecast run (2026-10-01 to 2026-11-14): zos on the open boundaries.
+# Run: sbatch scripts/download_bry.slurm yaml/download_bry_nov_zos.yaml
+
+# --- source ---
+DATASOURCE: cmems_mod_glo_phy_anfc_0-083deg_pt1h-m
+LON_CONVENTION: "-180_180"        # the DATASOURCE's convention, not the grid's
+VARIABLES: [zos]
+
+# --- ROMS grid: the four bboxes are computed from it ---
+GRID: /projects/f_omg_1/moa/moana/grid/moana_grid_N50.nc
+PAD: 1.0                          # degrees around each boundary line
+SIDES: [south, north, west, east]
+
+# --- time: first and last day of the run; the script adds one day before and two after ---
+START: "2026-10-01"
+END: "2026-11-14"
+
+# --- output: one file per side, in OUTPUT_DIR/<side>/ ---
+OUTPUT_DIR: /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/raw_nov2026
+name: zos

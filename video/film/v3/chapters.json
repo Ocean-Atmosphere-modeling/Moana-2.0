@@ -1,0 +1,116 @@
+[
+ {
+  "row": 1,
+  "name": "cold_open",
+  "start": 0,
+  "end": 480
+ },
+ {
+  "row": 2,
+  "name": "flight_to_the_wide",
+  "start": 480,
+  "end": 720
+ },
+ {
+  "row": 3,
+  "name": "the_wide",
+  "start": 720,
+  "end": 1440
+ },
+ {
+  "row": 4,
+  "name": "flight_to_tasman_front",
+  "start": 1440,
+  "end": 1584
+ },
+ {
+  "row": 5,
+  "name": "eauc",
+  "start": 1584,
+  "end": 3384
+ },
+ {
+  "row": 6,
+  "name": "collision_zone",
+  "start": 3384,
+  "end": 3984
+ },
+ {
+  "row": 7,
+  "name": "flight_to_cook_strait",
+  "start": 3984,
+  "end": 4152
+ },
+ {
+  "row": 8,
+  "name": "cook_strait_48h",
+  "start": 4152,
+  "end": 4872
+ },
+ {
+  "row": 9,
+  "name": "flight_to_kahurangi",
+  "start": 4872,
+  "end": 4968
+ },
+ {
+  "row": 10,
+  "name": "kahurangi_surface",
+  "start": 4968,
+  "end": 5160
+ },
+ {
+  "row": 11,
+  "name": "kahurangi_section",
+  "start": 5160,
+  "end": 5568
+ },
+ {
+  "row": 12,
+  "name": "flight_to_foveaux",
+  "start": 5568,
+  "end": 5736
+ },
+ {
+  "row": 13,
+  "name": "southland_current",
+  "start": 5736,
+  "end": 6216
+ },
+ {
+  "row": 14,
+  "name": "flight_to_campbell_plateau",
+  "start": 6216,
+  "end": 6360
+ },
+ {
+  "row": 15,
+  "name": "subantarctic_front",
+  "start": 6360,
+  "end": 6840
+ },
+ {
+  "row": 16,
+  "name": "flight_to_the_month",
+  "start": 6840,
+  "end": 7032
+ },
+ {
+  "row": 17,
+  "name": "the_month",
+  "start": 7032,
+  "end": 7704
+ },
+ {
+  "row": 18,
+  "name": "ending",
+  "start": 7704,
+  "end": 7968
+ },
+ {
+  "row": 19,
+  "name": "credits",
+  "start": 7968,
+  "end": 8208
+ }
+]

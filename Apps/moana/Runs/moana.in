@@ -2,7 +2,7 @@
 !  ROMS/TOMS Standard Input parameters.
 !
 !========================================================= Hernan G. Arango ===
-!  Copyright (c) 2002-2020 The ROMS/TOMS Group                                !
+!  Copyright (c) 2002-2026 The ROMS/TOMS Group                                !
 !    Licensed under a MIT/X style license                                     !
 !    See License_ROMS.txt                                                     !
 !==============================================================================
@@ -221,7 +221,7 @@ ad_VolCons(north) ==  F                            ! northern boundary
 
 ! Time-Stepping parameters.
 
-      NTIMES == 3456            ! 4 days at DT = 100 s
+      NTIMES == 12096           ! 14 days at DT = 100 s (2026-11-01 to 2026-11-15)
           DT == 100.0d0
      NDTFAST == 44
 
@@ -430,7 +430,7 @@ LtracerSponge == F F                            ! temperature, salinity, inert
 ! origin for tidal forcing, and model reference time for output
 ! NetCDF units attribute.
 
-      DSTART =  0.0d0                      ! days since TIME_REF
+      DSTART =  304.0d0                    ! days since TIME_REF
   TIDE_START =  0.0d0                      ! days
     TIME_REF =  20260101.0d0                     ! yyyymmdd.dd
 
@@ -926,7 +926,7 @@ Dout(iTvdif) == T T     ! temp_vdiff, ...    vertical diffusion
 ! Input NetCDF file names, [1:Ngrids].
 
      GRDNAME == /projects/f_omg_1/moa/moana/grid/moana_grid_N50.nc
-     ININAME == /projects/f_omg_1/moa/moana/oceanum_input/initial_cond/roms_ready/ic_2026-01-01.nc
+     ININAME == /projects/f_omg_1/moa/moana/oceanum_input/initial_cond/roms_ready/ic_2026-11-01.nc
 !     ININAME == ./nz5km_clim.nc
      ITLNAME == moana_itl.nc
      IRPNAME == moana_irp.nc
@@ -969,10 +969,10 @@ Dout(iTvdif) == T T     ! temp_vdiff, ...    vertical diffusion
 
     NBCFILES == 4                          ! number of boundary files
 
-     BRYNAME == /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_jan26/bry_zeta.nc \
-                /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_jan26/bry_uv.nc \
-                /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_jan26/bry_temp.nc \
-                /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_jan26/bry_salt.nc
+     BRYNAME == /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_nov26/bry_zeta.nc \
+                /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_nov26/bry_uv.nc \
+                /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_nov26/bry_temp.nc \
+                /projects/f_omg_1/moa/moana/oceanum_input/boundary_cond/roms-ready_nov26/bry_salt.nc
 
 ! Input climatology file names. The USER has the option to separate the
 ! climatology variables into individual NetCDF files (NCLMFILES > 1),

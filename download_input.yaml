@@ -1,0 +1,10 @@
+# Read by scripts/download_input.py (one dataset per run). Last written for the 2026-11-01 initial condition.
+name: ic
+DATASOURCE: cmems_mod_glo_phy-cur_anfc_0-083deg_pt6h-i
+LON_CONVENTION: "-180_180"   # longitude convention of DATASOURCE: "0_360" or "-180_180"
+VARIABLES: [uo, vo]
+VAR_NAME: uo_vo
+DATE: 2026-11-01
+OUTPUT_DIR: "/projects/f_omg_1/moa/moana/oceanum_input/initial_cond"
+PERIOD: 1D          # start .. start+1d, all steps kept -> initial condition
+GRID: "/projects/f_omg_1/moa/moana/grid/moana_grid_N50.nc"

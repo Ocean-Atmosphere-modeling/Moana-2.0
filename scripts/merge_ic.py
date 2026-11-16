@@ -12,7 +12,7 @@ import xroms
 
 GRID = "/projects/f_omg_1/moa/moana/grid/moana_grid_N50.nc"
 DIR = "/projects/f_omg_1/moa/moana/oceanum_input/initial_cond/roms_ready"
-DATE = "2026-01-01"
+DATE = "2026-11-01"
 REF_TIME = "2026-01-01"                            # TIME_REF in ocean.in
 OUT = f"{DIR}/ic_{DATE}.nc"
 

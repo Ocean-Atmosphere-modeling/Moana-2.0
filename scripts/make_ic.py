@@ -30,9 +30,9 @@ VAR, pt, long_name, units = VARS[var]
 REF_TIME = "2026-01-01"                                      # TIME_REF in yaml suman: fix this later for yaml version
 grid_path = '/projects/f_omg_1/moa/moana/grid/moana_grid_N50.nc'
 SRC = {'uo': 'uo_vo', 'vo': 'uo_vo'}.get(VAR, VAR)          # uo and vo are in one raw file
-source_file = f'/projects/f_omg_1/moa/moana/oceanum_input/initial_cond/ic_{SRC}_raw_2026-01-01.nc'
-target_file = f'/projects/f_omg_1/moa/moana/oceanum_input/initial_cond/roms_ready/ic_{var}_2026-01-01.nc'
-check_file = f'/projects/f_omg_1/moa/moana/oceanum_input/initial_cond/roms_ready/ic_zlevels_{var}_2026-01-01.nc'
+source_file = f'/projects/f_omg_1/moa/moana/oceanum_input/initial_cond/ic_{SRC}_raw_2026-11-01.nc'
+target_file = f'/projects/f_omg_1/moa/moana/oceanum_input/initial_cond/roms_ready/ic_{var}_2026-11-01.nc'
+check_file = f'/projects/f_omg_1/moa/moana/oceanum_input/initial_cond/roms_ready/ic_zlevels_{var}_2026-11-01.nc'
 
 g = xr.open_dataset(grid_path)
 g['zeta'] = xr.zeros_like(g.h)
