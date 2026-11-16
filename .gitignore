@@ -16,10 +16,13 @@ romsO
 *.out
 *.log
 slurm-*.out
+*.mp4
+
 
 # Run directories (scripts/submit_run.sh)
 tests/*/run_*/
 Apps/*/run_*/
+video/film
 
 # Figures made by scripts/plot_*.py (regenerate from a run directory)
 tests/*/results/
