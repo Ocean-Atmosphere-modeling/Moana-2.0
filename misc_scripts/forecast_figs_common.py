@@ -98,3 +98,25 @@ def arrows(ax, g, u, v, every, scale, key=None, unit="m s$^{-1}$"):
     if key:
         ax.quiverkey(q, 0.50, 1.20, key, f"{key:g} {unit}", labelpos="E", coordinates="axes",
                      fontproperties={"size": 6}, labelsep=0.03)
+
+
+# ------------------------------------------------- satellite SST (OSTIA) ---
+
+OSTIA = Path("/projects/f_omg_1/moa/moana/validation/sst/ostia_2026-11-01_2026-11-14.nc")   # scripts/download_sst_obs.py
+RUN_DAYS = [f"2026-11-{d:02d}" for d in range(1, 15)]                                      # all 14 days of the run
+
+
+def ostia_on_grid(g):
+    """OSTIA daily SST (°C) of the 14 run days on the model rho-points, as (day, eta_rho, xi_rho).
+
+    OSTIA is the foundation SST on a 0.05 degree grid with longitude 160 to 185, so the model
+    longitude is taken in 0 to 360. Only open sea is used (mask 1); land and lakes become NaN.
+    """
+    ds = xr.open_dataset(OSTIA)
+    sst = (ds.analysed_sst - 273.15).where(ds["mask"] == 1)
+    return sst.interp(longitude=g.lon_rho % 360, latitude=g.lat_rho).values
+
+
+def model_sst():
+    """Model daily-mean SST (°C, top s-level) of the 14 run days, as (day, eta_rho, xi_rho)."""
+    return xr.open_dataset(AVG).temp.isel(s_rho=-1).values

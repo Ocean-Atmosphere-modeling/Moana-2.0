@@ -16,6 +16,29 @@
 ** Set it in moana.in with the Hadvection and Vadvection keywords.
 */
 
+
+
+/*=====================================================*/
+/*Options for 4DVar                                        */
+/*=====================================================*/
+#define RBL4DVAR 
+#define RPCG
+#undef BGQC
+#define ALLOW_BOTTOM_OBS
+
+#undef ADJUST_BOUNDARY
+#undef ADJUST_STFLUX
+#undef ADJUST_WSTRESS
+
+#define FORWARD_FLUXES
+#define FORWARD_WRITE
+
+#define VCONVOLUTION
+#define IMPLICIT_VCONV
+#define FORWARD_READ
+#define FORWARD_MIXING
+
+
 /* =====================================================*/
 /* Options for model configuration                      */
 /* =====================================================*/
