@@ -426,3 +426,27 @@ Newest entry first.
   forecast in each set: the latest one (from 2026-10-20), or 2024-11-12 to
   2024-11-22 in `ecmwf_ifs_0p25_oper_sfc_2024`. There is no ECMWF archive for
   2025 or 2026-01-01. `era5_mslp` has data for 2026-01-01.
+
+
+## 2026-12-04
+### 4D-Var initial conditions STD from the Moana Ocean Hindcast (issue #30)
+
+- Problem: RBL4D-Var needs the initial conditions STD file (`STDnameI`).
+  `moana4dvar.h` has no `STD_MODEL`, no `BALANCE_OPERATOR` and no
+  `ADJUST_*` option, thus this is the only STD file.
+- Handling: new `scripts/make_std.py` and `scripts/make_std.slurm`. The
+  script reads the Moana Backbone v2.2 daily averages through OPeNDAP and
+  writes one file for each calendar month, `moana_std_i_<mon>.nc`. The
+  method is the same as `roms_matlab/4dvar/d_std.m`. ROMS reads only
+  record 1 of an STD file (`STDrec = 1` in `rbl4dvar.F`), thus the cycle
+  script must select the file for the month of the cycle.
+- The hindcast grid is the Moana 2.0 grid (397 × 467, N = 50, Vtransform 2,
+  Vstretching 5, θs 6, θb 2, Tcline = hc = 250 m). The script compares h,
+  the masks, Cs_r and hc with `moana_grid_N50.nc` and stops if they differ.
+- Samples: years 1994 to 2020 (1993 is spin-up), every 7th day. The server
+  gives approximately 0.6 MB/s for each connection, and one day of the 7
+  fields is approximately 150 MB.
+- Test: fake data only. The STD agrees with `numpy.std(ddof=1)` to 1e-9.
+- Next step: run January on Amarel and examine the time for each sample.
+
+
