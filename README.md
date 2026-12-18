@@ -16,6 +16,18 @@ Moana Project:
 Formal website is available at [Moana Project Website](https://www.moanaproject.org/).
 
 
+The plan:
+
+1. write a small paragraph referring to the link to original website
+2. Model description of Moana (moana.in and moana.h from Nikki run)
+3. Results from November run
+4. Data assimilation setup/configuration (moana4dvar.h & moana4dvar.in)
+5. mention the Moana hindcast and it's standard deviation error
+6. we present type of observations being assimilated
+7. we present some result
+8. asswimalating ssh
+
+   
 
 
 
